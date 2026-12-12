@@ -1,0 +1,22 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "ditrois/property-catalogue-preview",
+    "type": "project",
+    "description": "Offline read-only synthetic catalogue review for Ditrois Property.",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.5",
+        "ext-pdo_sqlite": "*",
+        "laravel/framework": "^12.74"
+    },
+    "autoload": {
+        "psr-4": { "App\\": "app/" },
+        "files": ["app/Helpers/helpers.php"]
+    },
+    "config": {
+        "allow-plugins": false,
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true
+    }
+}
