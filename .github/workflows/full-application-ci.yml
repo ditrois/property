@@ -34,7 +34,7 @@ jobs:
           set -euo pipefail
           run_private=false
           if [[ "$CALLER_PRIVATE" == true && "$CALLER_OWNER" == 101233630 && "$CALLER_REPOSITORY" != 1494898489 &&
-                "$CALLER_REF" == refs/heads/codex/property-full-verify-only && "$CALLER_EVENT" == workflow_dispatch &&
+                "$CALLER_REF" == refs/heads/codex/property-full-verify-only && "$CALLER_EVENT" == push &&
                 "$RUNTIME_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
             run_private=true
           fi
@@ -52,7 +52,7 @@ jobs:
       github.repository_owner_id == '101233630' &&
       github.repository_id != '1494898489' &&
       github.ref == 'refs/heads/codex/property-full-verify-only' &&
-      github.event_name == 'workflow_dispatch'
+      github.event_name == 'push'
     # Repository-scoped private runner only. Never grant this label or the
     # controller's existing checkout to a public or organisation-wide runner.
     runs-on: [self-hosted, linux, x64, property-full-ci-sealed]
