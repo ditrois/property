@@ -17,7 +17,8 @@ jobs:
     name: Determine whether the private build is eligible
     if: >-
       github.event_name == 'pull_request' &&
-      github.repository_id == '1494898489'
+      github.repository_id == '1494898489' &&
+      github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     outputs:
@@ -36,7 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           run_private=false
-          if [[ "$CALLER_PRIVATE" == true && "$CALLER_OWNER" == 101233630 && "$CALLER_REPOSITORY" != 1494898489 &&
+          if [[ "$CALLER_PRIVATE" == true && "$CALLER_OWNER" == 101233630 && "$CALLER_REPOSITORY" == 1078603133 &&
                 "$CALLER_REF" == refs/heads/codex/property-full-verify-only && "$CALLER_EVENT" == push &&
                 "$RUNTIME_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
             run_private=true
@@ -51,7 +52,7 @@ jobs:
     if: >-
       github.event.repository.private == true &&
       github.repository_owner_id == '101233630' &&
-      github.repository_id != '1494898489' &&
+      github.repository_id == '1078603133' &&
       github.ref == 'refs/heads/codex/property-full-verify-only' &&
       github.event_name == 'push'
     # Repository-scoped private runner only. Never grant this label or the
@@ -86,7 +87,7 @@ jobs:
     if: >-
       always() &&
       github.event_name == 'pull_request' &&
-      github.repository == 'ditrois/property-code' &&
+      github.event.repository.private == false &&
       github.repository_id == '1494898489'
     runs-on: ubuntu-24.04
     timeout-minutes: 3
