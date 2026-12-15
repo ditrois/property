@@ -1,0 +1,130 @@
+name: Property build-only rehearsal
+
+'on':
+  pull_request:
+    branches: [main]
+  workflow_run:
+    workflows: [Catalogue preview CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build-catalogue-package:
+    name: Build synthetic catalogue package
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.repository == 'ditrois/property-code' &&
+      github.repository_id == '1494898489' &&
+      github.event.pull_request.head.repo.id == 1494898489
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs:
+      archive-sha256: ${{ steps.package.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.5'
+          extensions: mbstring, dom, pdo_sqlite, sqlite3
+          tools: composer:2.10.3
+          coverage: none
+      - name: Build locked public dependencies and test synthetic routes
+        run: |
+          composer validate --strict --no-plugins --no-scripts
+          composer audit --locked --no-dev --no-plugins --no-scripts
+          composer install --no-dev --no-plugins --no-scripts --no-interaction --prefer-dist
+          sh scripts/source-preview-smoke-linux.sh
+      - id: package
+        name: Verify a deterministic preview-only package
+        shell: bash
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_HEAD" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          umask 077
+          preview="$RUNNER_TEMP/property-code-preview.tar.gz"
+          git archive --format=tar --prefix=source/ "$EXPECTED_HEAD" +            -- app bootstrap composer.json composer.lock resources routes scripts tests | gzip -n -9 > "$preview"
+          [[ -s "$preview" ]]
+          checksum="$(sha256sum "$preview" | cut -d' ' -f1)"
+          duplicate="$(git archive --format=tar --prefix=source/ "$EXPECTED_HEAD" +            -- app bootstrap composer.json composer.lock resources routes scripts tests | gzip -n -9 | sha256sum | cut -d' ' -f1)"
+          test "$checksum" = "$duplicate"
+          printf 'sha256=%s\n' "$checksum" >> "$GITHUB_OUTPUT"
+          jq -n --arg sha "$EXPECTED_HEAD" --arg checksum "$checksum" +            '{head_sha:$sha, archive_sha256:$checksum, profile:"synthetic-catalogue", deployment_allowed:false}'
+
+  rehearse-after-build:
+    name: Rehearse post-CI gate without deploy
+    needs: [build-catalogue-package]
+    if: >-
+      github.event_name == 'pull_request' &&
+      needs.build-catalogue-package.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Record a preview-only result after green CI
+        shell: bash
+        env:
+          PACKAGE_SHA256: ${{ needs.build-catalogue-package.outputs.archive-sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$PACKAGE_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          jq -n --arg checksum "$PACKAGE_SHA256" '
+            {archive_sha256:$checksum, build_verified:true, manual_approval:false,
+             deployment_allowed:false, reason:"pull request and synthetic catalogue"}
+          '
+
+  observe-green-main:
+    name: Observe green main CI without deploy
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.repository == 'ditrois/property-code' &&
+      github.repository_id == '1494898489' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.id == 1494898489 &&
+      github.event.workflow_run.workflow_id == 452164202
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify upstream metadata without checking out code or downloading artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM_RUN: ${{ github.event.workflow_run.id }}
+          UPSTREAM_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          [[ "$UPSTREAM_RUN" =~ ^[1-9][0-9]*$ ]]
+          [[ "$UPSTREAM_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
+          slug='ditrois/property-code'
+          run="$(gh api "repos/$slug/actions/runs/$UPSTREAM_RUN")"
+          jobs="$(gh api --paginate --slurp "repos/$slug/actions/runs/$UPSTREAM_RUN/attempts/$UPSTREAM_ATTEMPT/jobs?per_page=100")"
+          branch="$(gh api "repos/$slug/branches/main")"
+          jq -e --arg id "$UPSTREAM_RUN" --arg attempt "$UPSTREAM_ATTEMPT" '
+            (.id|tostring) == $id and (.run_attempt|tostring) == $attempt and
+            .repository.id == 1494898489 and .head_repository.id == 1494898489 and
+            .workflow_id == 452164202 and .path == ".github/workflows/ci.yml" and
+            .event == "push" and .head_branch == "main" and
+            .status == "completed" and .conclusion == "success"
+          ' <<< "$run" >/dev/null
+          sha="$(jq -er '.head_sha | select(test("^[a-f0-9]{40}$"))' <<< "$run")"
+          jq -e --arg sha "$sha" --arg id "$UPSTREAM_RUN" '
+            ([.[].jobs[]] | length) == .[0].total_count and
+            ([.[].jobs[]] | length) == 1 and
+            all(.[].jobs[]; .name == "catalogue" and .head_sha == $sha and
+                (.run_id|tostring) == $id and .status == "completed" and .conclusion == "success")
+          ' <<< "$jobs" >/dev/null
+          jq -n --arg sha "$sha" --argjson branch "$branch" '
+            {head_sha: $sha, is_current_main: ($branch.commit.sha == $sha),
+             main_protected: $branch.protected, preview_ci_verified: true,
+             deployment_allowed: false, reason:"synthetic catalogue is not the production runtime"}
+          '
