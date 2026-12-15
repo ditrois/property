@@ -15,6 +15,9 @@ permissions: {}
 jobs:
   caller-boundary:
     name: Determine whether the private build is eligible
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.repository_id == '1494898489'
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     outputs:
@@ -45,9 +48,7 @@ jobs:
 
   full-application:
     name: Full Property application build and suites
-    needs: [caller-boundary]
     if: >-
-      needs.caller-boundary.outputs.run-private == 'true' &&
       github.event.repository.private == true &&
       github.repository_owner_id == '101233630' &&
       github.repository_id != '1494898489' &&
