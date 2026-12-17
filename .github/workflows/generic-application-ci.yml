@@ -30,6 +30,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
+      - name: Install the synthetic media probe tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y ffmpeg
+          command -v ffmpeg
+          command -v ffprobe
       - name: Verify the source and install locked public dependencies
         run: |
           php build/verify-source.php
