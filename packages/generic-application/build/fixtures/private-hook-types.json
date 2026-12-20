@@ -1,0 +1,10 @@
+{
+  "App\\Models\\RecurringIssueState": "App\\BuildSafe\\FixtureLedgerState",
+  "App\\Services\\BufferService": "App\\BuildSafe\\FixtureBufferTransport",
+  "App\\Services\\GitHubIssueCreator": "App\\BuildSafe\\Exports\\FixtureIssueCreator",
+  "App\\Services\\Lelang\\LelangCaptionBuilder": "App\\BuildSafe\\FixtureAuctionCaption",
+  "App\\Services\\OtherProducts\\OtherProductContentBuilder": "App\\BuildSafe\\FixtureProductLabels",
+  "App\\Services\\PostingFailureReporter": "App\\BuildSafe\\FixturePostingFailureReporter",
+  "App\\Services\\PropertyVideoBuilder": "App\\BuildSafe\\FixtureAuctionVideoBuilder",
+  "App\\Services\\RecurringIssues\\Rumah123UploadOutbox": "App\\BuildSafe\\Exports\\Rumah123UploadOutbox"
+}
