@@ -21,8 +21,8 @@ class TugasUpdateStatusResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'Tugas Update Status';
 
-    // This is a queue over existing properties, not a separate CRUD entity.
-    // Changes belong to the authorized property actions and evidence form.
+                                                                            
+                                                                           
     public static function canCreate(): bool
     {
         return false;
@@ -91,7 +91,7 @@ class TugasUpdateStatusResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+              
         ];
     }
 

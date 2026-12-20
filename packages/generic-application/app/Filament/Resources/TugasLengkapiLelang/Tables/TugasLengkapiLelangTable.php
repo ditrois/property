@@ -41,18 +41,18 @@ class TugasLengkapiLelangTable
                     ->color('warning'),
             ])
             ->recordActions([
-                // A modal rather than a link to the full auction form. That form
-                // is seven sections of upstream data, and this job is six fields
-                // — doing it somewhere a stray keystroke in the title hands the
-                // lot to manual ownership is the fastest route to a lot that
-                // stops receiving its deadline.
+                                                                                 
+                                                                                 
+                                                                                
+                                                                             
+                                                
                 Action::make('lengkapiData')
                     ->label('Lengkapi Data')
                     ->icon('heroicon-o-pencil-square')
                     ->button()
                     ->modalHeading(fn (Auction $record): string => 'Lengkapi Data — '.$record->title)
-                    // The address is what the research starts from, so it should
-                    // be in front of whoever is typing rather than a tab away.
+                                                                                 
+                                                                               
                     ->modalDescription(fn (Auction $record): ?string => $record->alamat)
                     ->modalWidth('3xl')
                     ->modalSubmitActionLabel('Simpan')
@@ -66,13 +66,13 @@ class TugasLengkapiLelangTable
                         'photo_bidang',
                         'detail_tidak_tersedia',
                     ]))
-                    // Two columns keep the short research fields compact.
+                                                                          
                     ->schema([
                         Grid::make(2)->schema(AuctionResearchFields::all()),
                     ])
                     ->action(function (Auction $record, array $data): void {
-                        // Only local columns are ever in $data, so this path
-                        // cannot detach a lot from the sync by construction.
+                                                                             
+                                                                             
                         $record->update($data);
 
                         Notification::make()
@@ -87,7 +87,7 @@ class TugasLengkapiLelangTable
                     ->color('gray')
                     ->url(fn (Auction $record): ?string => $record->detail_url)
                     ->openUrlInNewTab()
-                    // A hand-entered lot has no upstream page by definition.
+                                                                             
                     ->visible(fn (Auction $record): bool => filled($record->detail_url)),
             ])
             ->emptyStateHeading('Semua lot yang sedang dipromosikan sudah lengkap')

@@ -19,6 +19,18 @@ class ViewAuction extends ViewRecord
         return [
             ...AuctionSocialReviewActions::all(),
             EditAction::make()->visible(fn () => auth()->user()?->role === 'Admin'),
+            Action::make('openOnLelang')
+                ->label('Buka di lelang.go.id')
+                ->icon('heroicon-o-arrow-top-right-on-square')
+                ->color('gray')
+                ->url(fn () => $this->record->detail_url, shouldOpenInNewTab: true)
+                ->visible(fn () => filled($this->record->detail_url)),
+            Action::make('createDeal')
+                ->label('Buat Deal')
+                ->icon('heroicon-o-document-plus')
+                ->color('primary')
+                ->visible(fn () => $this->record->status === Auction::STATUS_ACTIVE)
+                ->url(fn () => AuctionDealResource::getUrl('create', ['auction_id' => $this->record->id])),
         ];
     }
 }

@@ -27,7 +27,7 @@ class EditProperty extends EditRecord
         parent::mount($record);
         $this->fromTugasLengkapiListing = request()->query('from') === 'tugas-lengkapi-listing';
         
-        // Show missing items notification if coming from Tugas Lengkapi Listing
+                                                                                
         if ($this->fromTugasLengkapiListing) {
             $missing = $this->getMissingItems();
             
@@ -67,36 +67,36 @@ class EditProperty extends EditRecord
         $missing = [];
         $record = $this->record;
         
-        // Check foto SHM (only for category_id == 3 and if shm_not_provided is false)
+                                                                                      
         if ($record->category_id == 3 && !$record->shm_not_provided) {
             if (empty($record->photo_shm) || (is_array($record->photo_shm) && count($record->photo_shm) === 0)) {
                 $missing[] = 'Foto SHM';
             }
         }
         
-        // Check Google Maps link
+                                 
         if (empty($record->link_gmaps)) {
             $missing[] = 'Google Maps Link';
         }
         
-        // Check foto zona (only for category_id == 3 and if shm_not_provided is false)
+                                                                                       
         if ($record->category_id == 3 && !$record->shm_not_provided) {
             if (empty($record->photo_zona) || (is_array($record->photo_zona) && count($record->photo_zona) === 0)) {
                 $missing[] = 'Foto Zona';
             }
         }
         
-        // Check orang terkait
+                              
         if ($record->people->isEmpty()) {
             $missing[] = 'Orang Terkait';
         }
         
-        // Check komisi
+                       
         if (empty($record->komisi)) {
             $missing[] = 'Komisi';
         }
         
-        // Check property images
+                                
         if (empty($record->photos) || (is_array($record->photos) && count($record->photos) < 3)) {
             $missing[] = 'Foto Properti (min. 3)';
         }
@@ -120,8 +120,8 @@ class EditProperty extends EditRecord
 
         $data = PropertyPrimaryImage::applySelection($data);
 
-        // Only an Admin can flip an unverified property to Published.
-        // Everyone else is forced back to whatever the current status is.
+                                                                      
+                                                                          
         if (
             auth()->user()?->role !== 'Admin'
             && ($data['status'] ?? null) === 'Published'

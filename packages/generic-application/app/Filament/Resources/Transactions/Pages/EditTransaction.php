@@ -46,7 +46,7 @@ class EditTransaction extends EditRecord
         $data = $this->getRecord()->toArray();
         Log::debug('Initial form data', $data);
 
-        // Get the property status and set the property_status field
+                                                                    
         $property = $this->getRecord()->property;
 
         if ($property) {
@@ -74,10 +74,10 @@ class EditTransaction extends EditRecord
 
     protected function afterSave(): void
     {
-        $record = $this->record; // ✅ the saved Transaction model
-        $data = $this->data;     // ✅ the submitted form data
+        $record = $this->record;                                 
+        $data = $this->data;                                 
 
-        // Update property status
+                                 
         if (isset($data['property_status'])) {
             $property = Property::find($record->property_id);
 
@@ -91,13 +91,13 @@ class EditTransaction extends EditRecord
             }
         }
 
-        // Sync commission payments with Kas
-        // Delete existing Kas entries for this transaction
+                                            
+                                                           
         Kas::where('transaction_id', $record->id)
             ->where('category', Kas::CATEGORY_COMMISSION)
             ->delete();
 
-        // Add new commission payments to Kas
+                                             
         if (isset($data['commission_payments']) && is_array($data['commission_payments'])) {
             foreach ($data['commission_payments'] as $payment) {
                 if (isset($payment['amount']) && $payment['amount'] > 0) {

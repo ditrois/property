@@ -36,11 +36,11 @@ class AuctionsTable
 
                 TextColumn::make('title')
                     ->label('Judul')
-                    // Everything this column prints, not just the title: the lot
-                    // code, category and KPKNL are shown in the description
-                    // below it, and a fact you can read on the row but cannot
-                    // search for reads as broken search. `external_id` is here
-                    // because it is what gets pasted in from a KPKNL document.
+                                                                                 
+                                                                            
+                                                                              
+                                                                               
+                                                                               
                     ->searchable(['title', 'kode_lot', 'category', 'kpknl_name', 'external_id'])
                     ->limit(60)
                     ->wrap()
@@ -52,8 +52,8 @@ class AuctionsTable
 
                 TextColumn::make('kota')
                     ->label('Kota / Kabupaten')
-                    // Same reasoning: the kecamatan is in the description, and
-                    // the address is how a lot is described over WhatsApp.
+                                                                               
+                                                                           
                     ->searchable(['kota', 'kecamatan', 'alamat'])
                     ->description(fn ($record) => $record->kecamatan ?? null)
                     ->toggleable(),
@@ -113,8 +113,8 @@ class AuctionsTable
                     ]),
 
                 SelectFilter::make('category')
-                    // Derived from the rows themselves now that categories are
-                    // typed in by hand rather than fixed by the upstream feed.
+                                                                               
+                                                                               
                     ->options(fn () => Auction::query()
                         ->whereNotNull('category')
                         ->distinct()
@@ -193,6 +193,18 @@ class AuctionsTable
                             ->success()
                             ->send();
                     }),
+                Action::make('openOnLelang')
+                    ->label('Buka di lelang.go.id')
+                    ->icon('heroicon-o-arrow-top-right-on-square')
+                    ->color('gray')
+                    ->url(fn ($record) => $record->detail_url, shouldOpenInNewTab: true)
+                    ->visible(fn ($record) => filled($record->detail_url)),
+                Action::make('createDeal')
+                    ->label('Buat Deal')
+                    ->icon('heroicon-o-document-plus')
+                    ->color('primary')
+                    ->visible(fn ($record) => $record->status === Auction::STATUS_ACTIVE)
+                    ->url(fn ($record) => AuctionDealResource::getUrl('create', ['auction_id' => $record->id])),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
@@ -206,13 +218,13 @@ class AuctionsTable
                 ? 'Pencarian hanya mencakup tab Aktif. Lot yang sudah berakhir atau diarsipkan tidak ikut dicari.'
                 : null)
             ->emptyStateActions([
-                // The tab keeps scoping the search on purpose — a row set that
-                // contradicts the highlighted tab would be worse than a miss,
-                // and it must never look like an ended lot is still active. But
-                // lelang:expire-passed runs daily, so most of the inventory sits
-                // outside the default tab, and "I searched a lot I know exists
-                // and got nothing" is the common experience. One click, search
-                // intact.
+                                                                               
+                                                                              
+                                                                                
+                                                                                 
+                                                                               
+                                                                               
+                          
                 Action::make('searchAllStatuses')
                     ->label('Cari di semua status')
                     ->icon('heroicon-o-magnifying-glass')
@@ -221,19 +233,19 @@ class AuctionsTable
                     ->action(function ($livewire): void {
                         $livewire->activeTab = 'all';
 
-                        // Assigning the property server-side does not fire
-                        // Livewire's updated hook, so nothing else resets the
-                        // paginator: without this, a click from page 3 lands on
-                        // page 3 of a different result set.
+                                                                           
+                                                                              
+                                                                                
+                                                            
                         $livewire->resetPage();
                     }),
             ]);
     }
 
-    /**
-     * Is an unproductive search being narrowed by the status tab rather than by
-     * the term itself?
-     */
+       
+                                                                                
+                       
+       
     private static function isScopedByTab(mixed $livewire): bool
     {
         return filled($livewire->getTableSearch())

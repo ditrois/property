@@ -72,18 +72,18 @@ class PropertyStatsWidget extends BaseWidget
     protected function getStats(): array
     {
         return [
-            // Statistik Properti
+                                 
             Stat::make('Jumlah Properti Dijual', Property::where('status', 'Published')->count())
                 ->color('primary'),
 
-            // Tipe Properti
+                            
             Stat::make('Jumlah Rumah', Property::whereIn('category_id', $this->getAllDescendantCategoryIds(4))->where('status', 'Published')->count())
                 ->color('blue'),
 
             Stat::make('Jumlah Tanah', Property::whereIn('category_id', $this->getAllDescendantCategoryIds(1))->where('status', 'Published')->count())
                 ->color('green'),
 
-            // Statistik Transaksi
+                                  
             Stat::make('Total Transaksi', 'Rp ' . $this->format_price_idr(Transaction::sum('harga_deal_global')))
                 ->description('Total nilai transaksi lifetime'),
 

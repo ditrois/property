@@ -4,9 +4,9 @@ namespace App\Filament\Resources\BufferAccounts\Schemas;
 
 use App\Models\Audio;
 use App\Models\BufferAccount;
-use App\BuildSafe\FixtureBufferTransport as BufferService;
+use App\Services\BufferService;
 use App\Services\BufferVideoReference;
-use App\BuildSafe\FixtureProductLabels as OtherProductContentBuilder;
+use App\Services\OtherProducts\OtherProductContentBuilder;
 use App\Services\OtherProducts\OtherProductMediaResolver;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Placeholder;
@@ -32,7 +32,7 @@ class BufferAccountForm
                     TextInput::make('name')
                         ->label('Nama')
                         ->required()
-                        ->placeholder('Synthetic Buffer Account')
+                        ->placeholder(\App\Support\RuntimePolicy::text('texts.setting_0294'))
                         ->helperText('Beri nama "'.BufferAccount::SERATUS_ART_NAME.'" agar akun ini posting dari katalog produk Seratus Art (bukan dari listing properti).'),
 
                     Select::make('user_id')
@@ -46,12 +46,12 @@ class BufferAccountForm
 
                     TextInput::make('access_token')
                         ->label('Buffer Personal Key')
-                        ->required(fn ($record) => $record === null) // required on create, optional on edit
+                        ->required(fn ($record) => $record === null)                                        
                         ->password()
                         ->revealable()
-                        // Drop the field from the save payload when left blank
-                        // on edit — preserves the existing encrypted token
-                        // instead of overwriting it with "".
+                                                                               
+                                                                           
+                                                             
                         ->dehydrated(fn ($state) => filled($state))
                         ->helperText(fn ($record) => $record
                             ? 'Kosongkan kalau tidak ingin mengubah token. Buat key baru di https://publish.buffer.com/settings/api?tab=personal-keys.'
@@ -72,9 +72,9 @@ class BufferAccountForm
                                     try {
                                         $temp = new BufferAccount(['access_token' => $state]);
                                         $auth = app(BufferService::class)->authenticate($temp);
-                                        // Cache the org id back into the form so the
-                                        // channels dropdown can resolve without a
-                                        // second auth round-trip after save.
+                                                                                     
+                                                                                  
+                                                                             
                                         $set('organization_id', $auth['organization_id']);
                                         Notification::make()
                                             ->success()
@@ -114,10 +114,10 @@ class BufferAccountForm
                             if (! $record instanceof BufferAccount) {
                                 return [];
                             }
-                            // Cache the channel list per account for 1 hour so
-                            // every form render doesn't burn a Buffer API call.
-                            // The free tier is 100 req/24h — a busy admin can
-                            // exhaust it just by refreshing this page.
+                                                                               
+                                                                                
+                                                                              
+                                                                       
                             $channels = Cache::get(
                                 'buffer_channels:'.$record->id,
                             );
@@ -179,7 +179,7 @@ class BufferAccountForm
 
                     TextInput::make('watermark_text')
                         ->label('Watermark')
-                        ->placeholder('Synthetic Brand')
+                        ->placeholder(\App\Support\RuntimePolicy::text('texts.setting_0125'))
                         ->maxLength(64)
                         ->helperText('Tampil di paling atas DAN paling bawah video dengan font kecil. Kosongkan untuk skip.'),
 
@@ -269,7 +269,7 @@ class BufferAccountForm
                         ->rules([
                             fn () => function (string $attribute, $value, \Closure $fail) {
                                 if (blank($value)) {
-                                    return; // "required" rule already guards the empty case
+                                    return;                                                 
                                 }
                                 $data = json_decode((string) $value, true);
                                 if (! is_array($data)) {
@@ -428,8 +428,8 @@ class BufferAccountForm
                         ->visible(fn ($record) => $record?->test_status === BufferAccount::TEST_STATUS_READY
                             && filled($record->test_caption))
                         ->content(fn ($record) => new HtmlString(
-                            // Preserve newlines from the multi-line caption
-                            // (title / price / URL) without letting raw HTML through.
+                                                                            
+                                                                                      
                             '<pre style="white-space: pre-wrap; font-family: inherit; margin: 0;">'
                             .e($record->test_caption)
                             .'</pre>',
@@ -439,18 +439,18 @@ class BufferAccountForm
                         ->visible(fn ($record) => $record?->test_status === BufferAccount::TEST_STATUS_READY
                             && filled($record->test_video_s3_key))
                         ->content(function ($record) {
-                            // If S3 is briefly unreachable (test runs without
-                            // AWS creds, network blip, etc.), still render the
-                            // form — just show a fallback line instead of
-                            // breaking the entire page.
+                                                                              
+                                                                               
+                                                                          
+                                                        
                             try {
                                 $url = BufferVideoReference::previewUrl($record->test_video_s3_key);
                             } catch (\Throwable $e) {
                                 return 'Tidak bisa load preview ('.e($e->getMessage()).')';
                             }
 
-                            // 720×1280 vertical reel — scale down to 240×427 so it fits
-                            // alongside the form fields without dominating the page.
+                                                                                        
+                                                                                     
                             return new HtmlString(
                                 '<video controls preload="metadata" '
                                 .'style="max-width: 240px; max-height: 427px; border-radius: 8px;">'

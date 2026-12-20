@@ -35,22 +35,22 @@ class SocialMediaPostResource extends Resource
         return 1;
     }
 
-    /**
-     * Any authenticated staff user can REACH this resource — that's the
-     * gate Filament checks before serving the create page (which is the
-     * one entry point everyone needs, typically reached via "Buat
-     * Postingan" buttons on a property or in the Tugas Posting list).
-     *
-     * List / view / edit / delete remain restricted to managers below.
-     */
+       
+                                                                        
+                                                                        
+                                                                  
+                                                                      
+      
+                                                                       
+       
     public static function canAccess(): bool
     {
         return auth()->check();
     }
 
-    /** Sidebar entry: managers see it, and Promotor sees it (scoped to
-     *  their own posts via getEloquentQuery below). Other staff still
-     *  reach the create page via direct links rather than nav. */
+                                                                       
+                                                                      
+                                                                  
     public static function shouldRegisterNavigation(): bool
     {
         return in_array(auth()->user()?->role, ['Admin', 'Social Media Manager', 'Promotor']);
@@ -110,7 +110,7 @@ class SocialMediaPostResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+              
         ];
     }
 

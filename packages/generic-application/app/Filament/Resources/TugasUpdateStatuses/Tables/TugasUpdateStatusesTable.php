@@ -88,7 +88,7 @@ class TugasUpdateStatusesTable
                     ->color('primary')
                     ->action(function (Property $record, PropertyAvailabilityConfirmation $confirmation) {
                         $confirmation->confirmUnavailable($record, auth()->user(), 'Sold');
-                        // Filament::notify('success', 'Status properti diperbarui menjadi Sudah Laku');
+                                                                                                        
                     }),
 
                 Action::make('batal_dijual')
@@ -97,7 +97,7 @@ class TugasUpdateStatusesTable
                     ->color('danger')
                     ->action(function (Property $record, PropertyAvailabilityConfirmation $confirmation) {
                         $confirmation->confirmUnavailable($record, auth()->user(), 'Cancel');
-                        // Filament::notify('success', 'Status properti diperbarui menjadi Batal Dijual');
+                                                                                                          
                     }),
 
                 Action::make('lihat_properti')
@@ -108,7 +108,7 @@ class TugasUpdateStatusesTable
                     ->openUrlInNewTab(),
             ])
             ->bulkActions([
-                // Bulk actions if needed
+                                         
             ]);
     }
 }

@@ -9,9 +9,9 @@ use Filament\Infolists\Components\ViewEntry;
 use Filament\Schemas\Schema;
 
 if (!function_exists('format_price_idr')) {
-    /**
-     * Format price in Indonesian format (Ribu, Juta, Miliar)
-     */
+       
+                                                             
+       
     function format_price_idr($price)
     {
         if ($price === null) {
@@ -45,7 +45,7 @@ class PropertyInfolist
     {
         return $schema
             ->components([
-                // Basic Information Section
+                                            
                 Section::make('Basic Information')
                     ->schema([
                         TextEntry::make('title')
@@ -98,7 +98,7 @@ class PropertyInfolist
                     ])
                     ->columns(3),
                     
-                // Pricing Information
+                                      
                 Section::make('Pricing')
                     ->schema([
                         TextEntry::make('harga_nett')
@@ -144,7 +144,7 @@ class PropertyInfolist
                             })
                             ->visible(fn ($record) => $record->harga_per === 'are'),
                             
-                        // Orang Terkait Section
+                                                
                         ViewEntry::make('people')
                             ->label('Orang Terkait')
                             ->view('filament.infolists.components.related-people')
@@ -156,7 +156,7 @@ class PropertyInfolist
                     ])
                     ->columns(3),
                     
-                // Property Details
+                                   
                 Section::make('Property Details')
                     ->schema([
                         TextEntry::make('luas_tanah')
@@ -218,7 +218,7 @@ class PropertyInfolist
                     ])
                     ->columns(3),
                     
-                // Room Details
+                               
                 Section::make('Room Details')
                     ->schema([
                         TextEntry::make('jumlah_kamar')
@@ -241,25 +241,25 @@ class PropertyInfolist
                     ])
                     ->columns(3),
                     
-                // Media Section
+                                
                 Section::make('Media')
                     ->schema([
-                        // Combined "download all foto + video" — visible to every
-                        // role since photos/video carry no per-role restriction.
+                                                                                  
+                                                                                 
                         ViewEntry::make('download_all_media')
                             ->hiddenLabel()
                             ->view('filament.infolists.components.media-download-all')
                             ->columnSpanFull()
                             ->visible(fn ($record) => ! empty($record->photos) || ! empty($record->video)),
 
-                        // Property Photos Gallery
+                                                  
                         TextEntry::make('photos')
                             ->label('Property Photos')
                             ->view('filament.infolists.components.media-gallery')
                             ->columnSpanFull()
                             ->visible(fn ($record) => !empty($record->photos)),
 
-                        // SHM Documents
+                                        
                         TextEntry::make('photo_shm')
                             ->label('SHM Documents')
                             ->view('filament.infolists.components.media-gallery')
@@ -269,14 +269,14 @@ class PropertyInfolist
                                 auth()->user()->role !== 'Social Media Manager'
                             ),
 
-                        // Denah
+                                
                         TextEntry::make('photo_denah')
                             ->label('Denah')
                             ->view('filament.infolists.components.media-gallery')
                             ->columnSpanFull()
                             ->visible(fn ($record) => !empty($record->photo_denah)),
 
-                        // Zona Tanah - Only visible in dashboard
+                                                                 
                         TextEntry::make('photo_zona')
                             ->label('Foto Zona Tanah')
                             ->view('filament.infolists.components.media-gallery')
@@ -286,14 +286,14 @@ class PropertyInfolist
                                 (auth()->user()->role !== 'Promotor' || $record->property_lister_id === auth()->id())
                             ),
 
-                        // Video
+                                
                         TextEntry::make('video')
                             ->label('Property Videos')
                             ->view('filament.infolists.components.video-player')
                             ->columnSpanFull()
                             ->visible(fn ($record) => !empty($record->video)),
 
-                        // Google Drive Link
+                                            
                         TextEntry::make('link_gdrive')
                             ->label('Google Drive')
                             ->placeholder('-')
@@ -303,7 +303,7 @@ class PropertyInfolist
                             ->columnSpanFull()
                             ->visible(fn ($record) => !empty($record->link_gdrive)),
                             
-                        // Google Maps Link
+                                           
                         TextEntry::make('link_gmaps')
                             ->label('Google Maps (Titik Asli)')
                             ->placeholder('-')
@@ -331,7 +331,7 @@ class PropertyInfolist
                     ])
                     ->columnSpanFull(),
                     
-                // Additional Information
+                                         
                 Section::make('Additional Information')
                     ->schema([
                         TextEntry::make('selling_points')
@@ -377,7 +377,7 @@ class PropertyInfolist
                     ->visible(fn ($record) => $record->statusConfirmations()->visibleTo(auth()->user())->exists())
                     ->collapsible(),
 
-                // System Information
+                                     
                 Section::make('System Information')
                     ->schema([
                         TextEntry::make('status_updated_at')

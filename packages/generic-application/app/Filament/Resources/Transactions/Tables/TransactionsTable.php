@@ -11,9 +11,9 @@ use App\Models\People;
 use App\Models\Property;
 
 if (!function_exists('format_price_idr')) {
-    /**
-     * Format price in Indonesian format (Ribu, Juta, Miliar)
-     */
+       
+                                                             
+       
     function format_price_idr($price)
     {
         if ($price >= 1000000000) {

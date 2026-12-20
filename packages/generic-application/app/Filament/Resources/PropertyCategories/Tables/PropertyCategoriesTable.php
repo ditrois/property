@@ -24,7 +24,7 @@ class PropertyCategoriesTable
                         $hierarchy = [];
                         $current = $record;
                         
-                        // Build hierarchy from current to root
+                                                               
                         while ($current) {
                             array_unshift($hierarchy, $current->name);
                             $current = $current->parent;

@@ -11,15 +11,15 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
-/**
- * Published listings that have media but no primary image chosen yet.
- *
- * A separate queue rather than another row in Tugas Lengkapi Listing, because
- * this is a one-off backlog: `primary_image` is new, so every listing that
- * predates it needs a choice, and the point is to work through them fast. The
- * dropdown is on the table itself for that reason — opening each property to
- * set one field would make a few hundred listings unworkable.
- */
+   
+                                                                      
+  
+                                                                              
+                                                                           
+                                                                              
+                                                                             
+                                                              
+   
 class TugasGambarUtamaResource extends Resource
 {
     protected static ?string $model = Property::class;
@@ -42,13 +42,13 @@ class TugasGambarUtamaResource extends Resource
         return 4;
     }
 
-    /**
-     * Published listings with something to choose from and nothing chosen.
-     *
-     * Listings with no photos and no floor plan are excluded: there is nothing
-     * to select, so they would be an un-actionable row here. Those already show
-     * up in Tugas Lengkapi Listing under "Foto Properti (min. 3)".
-     */
+       
+                                                                           
+      
+                                                                               
+                                                                                
+                                                                   
+       
     public static function pendingQuery(): Builder
     {
         return Property::query()
@@ -63,9 +63,9 @@ class TugasGambarUtamaResource extends Resource
             })
             ->when(
                 auth()->user()?->role === 'Promotor',
-                // Same rule as every other resource: a Promotor works their own
-                // listings. Everyone else sees the whole backlog, which is the
-                // point of a queue.
+                                                                                
+                                                                               
+                                    
                 fn (Builder $query) => $query->where('property_lister_id', auth()->id()),
             );
     }

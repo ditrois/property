@@ -17,9 +17,9 @@ class SocialMediaPostForm
 {
     public static function configure(Schema $schema): Schema
     {
-        // Get all social media platforms to pre-populate the repeater.
-        // Build a {id => wajib} lookup so the link field can decide whether
-        // it's required for each platform without re-querying the DB.
+                                                                       
+                                                                            
+                                                                      
         $socialMediaPlatforms = SocialMedia::all();
         $wajibById = $socialMediaPlatforms->mapWithKeys(
             fn ($p) => [(int) $p->id => (bool) $p->wajib],
@@ -61,10 +61,10 @@ class SocialMediaPostForm
                                 ? 'Post Link (Wajib)'
                                 : 'Post Link (opsional/tidak wajib)')
                             ->url()
-                            // Link is required only when the platform has
-                            // wajib=true. Platforms with wajib=false get an
-                            // optional link so operators can skip channels
-                            // that aren't relevant for a given property.
+                                                                          
+                                                                            
+                                                                           
+                                                                         
                             ->required(fn ($get) => $wajibById[(int) $get('social_media_id')] ?? true)
                             ->columnSpanFull(),
                     ])
@@ -93,9 +93,9 @@ class SocialMediaPostForm
                     ->columns(1)
                     ->required()
                     ->rule(function () {
-                        // Issue #356: the sosmed role posting admin properties only
-                        // posts to Facebook Marketplace, so only the two marketplace
-                        // checklist items are mandatory; the rest are optional.
+                                                                                    
+                                                                                     
+                                                                                
                         return function (string $attribute, $value, $fail) {
                             $requiredItems = ['marketplace_post', 'shared_marketplace'];
                             $missing = array_diff($requiredItems, (array) $value);
@@ -105,10 +105,10 @@ class SocialMediaPostForm
                         };
                     })
                     ->afterStateHydrated(function (CheckboxList $component) {
-                        // Don't persist the checklist state
+                                                            
                         $component->state([]);
                     })
-                    ->dehydrated(false), // This prevents the field from being saved to the database
+                    ->dehydrated(false),                                                            
             ]);
     }
 }

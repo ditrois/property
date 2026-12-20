@@ -17,7 +17,7 @@ class TugasLengkapiListingTable
                 ->where('status', 'Published')
                 ->where(function($query) {
                     $query->where(function($q) {
-                        // No foto SHM (only for category_id == 3 and shm_not_provided = false)
+                                                                                               
                         $q->where('category_id', '=', 3)
                           ->where('shm_not_provided', '=', false)
                           ->where(function($subQ) {
@@ -26,12 +26,12 @@ class TugasLengkapiListingTable
                           });
                     })
                     ->orWhere(function($q) {
-                        // No Google Maps link
+                                              
                         $q->whereNull('link_gmaps')
                           ->orWhere('link_gmaps', '');
                     })
                     ->orWhere(function($q) {
-                        // No foto zona (only for category_id == 3 and shm_not_provided = false)
+                                                                                                
                         $q->where('category_id', '=', 3)
                           ->where('shm_not_provided', '=', false)
                           ->where(function($subQ) {
@@ -40,16 +40,16 @@ class TugasLengkapiListingTable
                           });
                     })
                     ->orWhere(function($q) {
-                        // No orang terkait
+                                           
                         $q->whereDoesntHave('people');
                     })
                     ->orWhere(function($q) {
-                        // No komisi
+                                    
                         $q->whereNull('komisi')
                           ->orWhere('komisi', '');
                     })
                     ->orWhere(function($q) {
-                        // No property images or < 3 images
+                                                           
                         $q->whereNull('photos')
                           ->orWhereJsonLength('photos', '<', 3);
                     });
@@ -71,36 +71,36 @@ class TugasLengkapiListingTable
                     ->state(function ($record) {
                         $missing = [];
                         
-                        // Check foto SHM (only for category_id == 3 and shm_not_provided = false)
+                                                                                                  
                         if ($record->category_id == 3 && !$record->shm_not_provided) {
                             if (empty($record->photo_shm) || (is_array($record->photo_shm) && count($record->photo_shm) === 0)) {
                                 $missing[] = 'Foto SHM';
                             }
                         }
                         
-                        // Check Google Maps link
+                                                 
                         if (empty($record->link_gmaps)) {
                             $missing[] = 'Google Maps Link';
                         }
                         
-                        // Check foto zona (only for category_id == 3 and shm_not_provided = false)
+                                                                                                   
                         if ($record->category_id == 3 && !$record->shm_not_provided) {
                             if (empty($record->photo_zona) || (is_array($record->photo_zona) && count($record->photo_zona) === 0)) {
                                 $missing[] = 'Foto Zona';
                             }
                         }
                         
-                        // Check orang terkait
+                                              
                         if ($record->people->isEmpty()) {
                             $missing[] = 'Orang Terkait';
                         }
                         
-                        // Check komisi
+                                       
                         if (empty($record->komisi)) {
                             $missing[] = 'Komisi';
                         }
                         
-                        // Check property images
+                                                
                         if (empty($record->photos) || (is_array($record->photos) && count($record->photos) < 3)) {
                             $missing[] = 'Foto Properti (min. 3)';
                         }
@@ -151,10 +151,10 @@ class TugasLengkapiListingTable
                 'from' => 'tugas-lengkapi-listing'
             ]))
             ->actions([
-                // Actions if needed
+                                    
             ])
             ->bulkActions([
-                // Bulk actions if needed
+                                         
             ]);
     }
 }

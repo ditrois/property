@@ -82,7 +82,7 @@ class SocialMediaResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+              
         ];
     }
 

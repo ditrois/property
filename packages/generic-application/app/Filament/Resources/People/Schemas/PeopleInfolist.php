@@ -15,7 +15,7 @@ class PeopleInfolist
     {
         return $schema
             ->components([
-                // Basic Information Section
+                                            
                 Section::make('Basic Information')
                     ->schema([
                         TextEntry::make('name')
@@ -52,7 +52,7 @@ class PeopleInfolist
                     ])
                     ->columns(3),
                     
-                // Buyer Information Section (only shown for Buyers)
+                                                                    
                 Section::make('Informasi Pembelian')
                     ->schema([
                         TextEntry::make('buyer_status')
@@ -123,7 +123,7 @@ class PeopleInfolist
                     ->columns(2)
                     ->visible(fn ($record) => $record?->category === 'Buyer'),
                     
-                // Notes Section
+                                
                 Section::make('Catatan')
                     ->schema([
                         TextEntry::make('note')

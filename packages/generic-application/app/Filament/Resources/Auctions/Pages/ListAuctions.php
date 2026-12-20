@@ -22,6 +22,16 @@ class ListAuctions extends ListRecords
         return [
             CreateAction::make(),
 
+            Action::make('howToSync')
+                ->label('Cara Sinkron Data')
+                ->icon('heroicon-o-information-circle')
+                ->color('gray')
+                ->modalHeading('Cara Sinkron Data dari lelang.go.id')
+                ->modalDescription('Server Laravel Cloud diblokir oleh lelang.go.id (egress IP non-Indonesia), jadi sinkron dijalankan dari komputer/VPS ber-IP Indonesia lalu datanya dikirim ke server lewat API. Lot yang Anda buat atau ubah sendiri tidak akan pernah ditimpa sinkron.')
+                ->modalContent(view('filament.modals.lelang-sync-instructions'))
+                ->modalSubmitAction(false)
+                ->modalCancelActionLabel('Tutup')
+                ->visible(fn () => auth()->user()?->role === 'Admin'),
 
             Action::make('syncNowDirect')
                 ->label('Coba Sinkron Langsung')
@@ -43,7 +53,7 @@ class ListAuctions extends ListRecords
         ];
     }
 
-    /** Helper for the modal: latest sync session timestamp, if any. */
+                                                                       
     public function getLastSyncedAtForView(): ?string
     {
         return AuctionSyncLog::query()->latest('id')->first()?->ended_at?->diffForHumans();

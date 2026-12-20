@@ -48,7 +48,7 @@ class PropertyForm
                             ->inline()
                             ->grouped(),
                         
-                        // Only show the select field for admin users
+                                                                     
                         Select::make('property_lister_id')
                             ->label('Property Lister')
                             ->relationship(
@@ -88,7 +88,7 @@ class PropertyForm
                             ->helperText('Centang jika pemilik properti tidak bersedia memberikan foto dokumen SHM')
                             ->columnSpanFull(),
                         
-                        // Hidden field for non-admin users to ensure their ID is set
+                                                                                     
                         Hidden::make('property_lister_id')
                             ->default(auth()->id())
                             ->dehydrateStateUsing(fn ($state) => $state ?? auth()->id())
@@ -108,7 +108,7 @@ class PropertyForm
                             ->reorderable()
                             ->image()
                             ->directory('property/photos')
-                            ->maxSize(10240) // 2MB max for images
+                            ->maxSize(10240)                      
                             ->visibility('public')
                             ->live(),
 
@@ -117,7 +117,7 @@ class PropertyForm
                             ->multiple()
                             ->reorderable()
                             ->image()
-                            ->maxSize(10240) // 2MB max for images
+                            ->maxSize(10240)                      
                             ->preserveFilenames(),
 
                         FileUpload::make('photo_denah')
@@ -127,7 +127,7 @@ class PropertyForm
                             ->reorderable()
                             ->image()
                             ->directory('property/denah')
-                            ->maxSize(10240) // 2MB max for images
+                            ->maxSize(10240)                      
                             ->visibility('public')
                             ->preserveFilenames()
                             ->live(),
@@ -137,7 +137,7 @@ class PropertyForm
                             ->multiple()
                             ->reorderable()
                             ->image()
-                            ->maxSize(10240) // 10MB max for images
+                            ->maxSize(10240)                       
                             ->preserveFilenames(),
 
                         FileUpload::make('video')
@@ -145,7 +145,7 @@ class PropertyForm
                             ->multiple()
                             ->disk(media_disk_name())
                             ->directory('property/video')
-                            ->maxSize(102400) // 100MB max for videos
+                            ->maxSize(102400)                        
                             ->acceptedFileTypes(['video/*'])
                             ->visibility('public'),
                     ]),
@@ -175,7 +175,7 @@ class PropertyForm
 
                                 $formatValue = function ($number, $divisor, $label) {
                                     $formatted = number_format($number / $divisor, 3, ',', '.');
-                                    // Remove trailing zeros and comma if unnecessary
+                                                                                     
                                     $formatted = rtrim(rtrim($formatted, '0'), ',');
                                     return "{$formatted} {$label}";
                                 };
@@ -208,7 +208,7 @@ class PropertyForm
 
                                 $formatValue = function ($number, $divisor, $label) {
                                     $formatted = number_format($number / $divisor, 3, ',', '.');
-                                    // Remove trailing zeros and comma if unnecessary
+                                                                                     
                                     $formatted = rtrim(rtrim($formatted, '0'), ',');
                                     return "{$formatted} {$label}";
                                 };
@@ -409,8 +409,8 @@ class PropertyForm
                                     return $all;
                                 }
 
-                                // Non-admin on an unverified property can only keep
-                                // it in Draft until an Admin verifies it.
+                                                                                    
+                                                                          
                                 return ['Draft' => 'Draft'];
                             })
                             ->helperText(function (?\App\Models\Property $record) {
@@ -437,10 +437,10 @@ class PropertyForm
 
                         Toggle::make('posted_on_rumah123')
                             ->label('Sudah Diposting di Rumah123')
-                            // The bound accessor is not in $appends, so Filament's edit-page
-                            // hydration never sees it; hydrate the toggle straight from the
-                            // timestamp so an already-posted property loads as ON (otherwise
-                            // a no-op save would null posted_on_rumah123_at).
+                                                                                             
+                                                                                            
+                                                                                             
+                                                                              
                             ->formatStateUsing(fn (?\App\Models\Property $record): bool => $record?->posted_on_rumah123_at !== null)
                             ->helperText('Tandai jika properti ini sudah Anda unggah ke rumah123.com (manual / via Mass Upload). Properti yang sudah dicentang tidak akan ikut diekspor lagi.'),
 

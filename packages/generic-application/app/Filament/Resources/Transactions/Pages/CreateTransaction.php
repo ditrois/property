@@ -31,10 +31,10 @@ class CreateTransaction extends CreateRecord
 
     protected function afterCreate(): void
     {
-        $record = $this->record; // ✅ The newly created Transaction model
-        $data = $this->data;     // ✅ The submitted form data
+        $record = $this->record;                                         
+        $data = $this->data;                                 
 
-        // Update property status
+                                 
         if (isset($data['property_status'])) {
             $property = Property::find($record->property_id);
 
@@ -48,7 +48,7 @@ class CreateTransaction extends CreateRecord
             }
         }
 
-        // Add commission payments to Kas
+                                         
         if (isset($data['commission_payments']) && is_array($data['commission_payments'])) {
             foreach ($data['commission_payments'] as $payment) {
                 if (isset($payment['amount']) && $payment['amount'] > 0) {

@@ -244,7 +244,7 @@ class TransactionForm
                     ->default('pending')
                     ->required(),
 
-                // Property Status Toggle
+                                         
                 ToggleButtons::make('property_status')
                     ->label('Status Properti')
                     ->options([
@@ -272,7 +272,7 @@ class TransactionForm
 
                         $formatValue = function ($number, $divisor, $label) {
                             $formatted = number_format($number / $divisor, 3, ',', '.');
-                            // Remove trailing zeros and comma if unnecessary
+                                                                             
                             $formatted = rtrim(rtrim($formatted, '0'), ',');
                             return "{$formatted} {$label}";
                         };
@@ -302,7 +302,7 @@ class TransactionForm
 
                         $formatValue = function ($number, $divisor, $label) {
                             $formatted = number_format($number / $divisor, 3, ',', '.');
-                            // Remove trailing zeros and comma if unnecessary
+                                                                             
                             $formatted = rtrim(rtrim($formatted, '0'), ',');
                             return "{$formatted} {$label}";
                         };
@@ -339,7 +339,7 @@ class TransactionForm
 
                                 $formatValue = function ($number, $divisor, $label) {
                                     $formatted = number_format($number / $divisor, 3, ',', '.');
-                                    // Remove trailing zeros and comma if unnecessary
+                                                                                     
                                     $formatted = rtrim(rtrim($formatted, '0'), ',');
                                     return "{$formatted} {$label}";
                                 };
@@ -371,7 +371,7 @@ class TransactionForm
                     ->label('Additional Notes')
                     ->columnSpanFull(),
                     
-                // Hidden field for created_by
+                                              
                 TextInput::make('created_by')
                     ->default(fn () => Auth::id())
                     ->hidden(),

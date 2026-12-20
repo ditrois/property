@@ -26,7 +26,7 @@ class CreateAuctionDeal extends CreateRecord
         $auctionId = request()->query('auction_id');
         if ($auctionId && $auction = Auction::find($auctionId)) {
             $data['auction_id'] = $auction->id;
-            // A starting point only; the real ceiling comes from the agreement.
+                                                                                
             $data['max_bid_amount'] = (int) $auction->harga_limit;
         }
         $data['agent_user_id'] = $data['agent_user_id'] ?? auth()->id();

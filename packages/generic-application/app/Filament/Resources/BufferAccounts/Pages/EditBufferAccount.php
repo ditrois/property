@@ -4,12 +4,20 @@ namespace App\Filament\Resources\BufferAccounts\Pages;
 
 use App\Filament\Concerns\HasSavedNotification;
 use App\Filament\Resources\BufferAccounts\BufferAccountResource;
+use App\Jobs\GenerateBufferTestVideo;
 use App\Models\Auction;
 use App\Models\BufferAccount;
+use App\Models\LokerGianyarListing;
+use App\Models\Property;
 use App\Services\BufferCaptionBuilder;
-use App\BuildSafe\FixtureBufferTransport as BufferService;
+use App\Services\BufferRateLimit;
+use App\Services\BufferService;
 use App\Services\BufferVideoReference;
+use App\Services\Lelang\AuctionSelector;
 use App\Services\Lelang\AuctionTestPosting;
+use App\Services\LokerGianyarBufferTest;
+use App\Services\OtherProducts\OtherProductContentBuilder;
+use App\Services\OtherProducts\OtherProductMediaResolver;
 use App\Services\SocialMediaPostMirror;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -21,23 +29,23 @@ use Filament\Resources\Pages\EditRecord;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
-/**
- * Bertahap test posting, async edition.
- *
- * Step 1 queues a GenerateBufferTestVideo job instead of running FFmpeg
- * inline. The PHP worker behind this page used to OOM-crash mid-build and
- * the reverse proxy returned 503 — pushing the work to the queue removes
- * that failure mode entirely.
- *
- * Test state now lives on the BufferAccount row (test_status,
- * test_property_id, test_video_s3_key, test_caption, test_error). Step 1
- * pins a property and flips status to "generating" up front; the job
- * replaces status with "ready" or "failed". Step 2 reads everything from
- * the record.
- *
- * A "Refresh Status" button gives the user a one-click way to re-pull the
- * record without manually reloading the page.
- */
+   
+                                        
+  
+                                                                        
+                                                                          
+                                                                         
+                              
+  
+                                                              
+                                                                         
+                                                                     
+                                                                         
+              
+  
+                                                                          
+                                              
+   
 class EditBufferAccount extends EditRecord
 {
     use HasSavedNotification;
@@ -46,24 +54,406 @@ class EditBufferAccount extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [ActionGroup::make([
-            $this->postOtherProductAction(BufferAccount::PRODUCT_LELANG, 'promote_lelang'),
-        ])->label('Tes & Post')->button()];
+                                                                               
+                                                                                
+                                                                              
+                                                                        
+        return [
+            ActionGroup::make([
+                $this->generateTestVideoAction(),
+                $this->postTestToBufferAction(),
+                $this->generateOtherProductAction(BufferAccount::PRODUCT_JASA_PENGUKURAN, 'promote_jasa_pengukuran'),
+                $this->postOtherProductAction(BufferAccount::PRODUCT_JASA_PENGUKURAN, 'promote_jasa_pengukuran'),
+                $this->generateOtherProductAction(BufferAccount::PRODUCT_PATOK_BPN, 'promote_patok_bpn'),
+                $this->postOtherProductAction(BufferAccount::PRODUCT_PATOK_BPN, 'promote_patok_bpn'),
+                $this->generateOtherProductAction(BufferAccount::PRODUCT_JASA_KONTRAKTOR, 'promote_jasa_kontraktor'),
+                $this->postOtherProductAction(BufferAccount::PRODUCT_JASA_KONTRAKTOR, 'promote_jasa_kontraktor'),
+                $this->generateOtherProductAction(BufferAccount::PRODUCT_SOSMED_KOS, 'promote_sosmed_kos'),
+                $this->postOtherProductAction(BufferAccount::PRODUCT_SOSMED_KOS, 'promote_sosmed_kos'),
+                $this->generateOtherProductAction(BufferAccount::PRODUCT_JASA_DRONE, 'promote_jasa_drone'),
+                $this->postOtherProductAction(BufferAccount::PRODUCT_JASA_DRONE, 'promote_jasa_drone'),
+                $this->generateOtherProductAction(BufferAccount::PRODUCT_MASTER_CPNS, 'promote_master_cpns'),
+                $this->postOtherProductAction(BufferAccount::PRODUCT_MASTER_CPNS, 'promote_master_cpns'),
+                $this->generateOtherProductAction(BufferAccount::PRODUCT_LELANG, 'promote_lelang'),
+                $this->postOtherProductAction(BufferAccount::PRODUCT_LELANG, 'promote_lelang'),
+                $this->generateLokerTestAction(),
+                $this->postLokerTestAction(),
+                $this->refreshStatusAction(),
+                $this->resetTestStateAction(),
+            ])
+                ->label('Tes & Post')
+                ->icon('heroicon-o-paper-airplane')
+                ->button(),
+            Action::make('verifyQuotaMetadata')
+                ->label('Verifikasi metadata kuota (baca-saja)')
+                ->visible(fn () => app(BufferRateLimit::class)->canProbeMetadata($this->getRecord()))
+                ->requiresConfirmation()
+                ->modalHeading('Periksa metadata kuota yang hilang?')
+                ->modalDescription('Satu query account baca-saja ke Buffer, tanpa posting, upload atau perubahan akun. Tidak melewati cooldown dengan reset yang sudah diketahui. Probe dibatasi sekali per 15 menit untuk organisasi ini; hasil query bukan bukti publikasi.')
+                ->action(function () {
+                    try {
+                        app(BufferService::class)->authenticate($this->getRecord(), quotaProbe: true);
+                        Notification::make()->title('Query selesai; periksa status kuota, bukan status publikasi')->success()->send();
+                    } catch (\Throwable $exception) {
+                        Notification::make()->title('Hasil verifikasi metadata kuota')->body($exception->getMessage())->warning()->send();
+                    }
+                }),
+            DeleteAction::make(),
+        ];
     }
 
-    protected function handleRecordUpdate(\Illuminate\Database\Eloquent\Model $record, array $data): \Illuminate\Database\Eloquent\Model
+    protected function generateLokerTestAction(): Action
     {
-        if (! app()->environment('testing') || $record->getConnection()->getDatabaseName() !== ':memory:'
-            || ! str_starts_with($record->name, 'Synthetic Buffer ')) {
-            throw new \LogicException('Only a synthetic account in in-memory SQLite may be edited.');
-        }
-
-        return parent::handleRecordUpdate($record, $data);
+        return Action::make('generate_loker_gianyar')
+            ->label('Tes — 1. Generate Video Loker Gianyar')
+            ->icon('heroicon-o-film')
+            ->visible(fn () => $this->getRecord()->promote_loker_gianyar)
+            ->disabled(fn () => $this->isGeneratingActively($this->getRecord()))
+            ->modalHeading('Pilih lowongan untuk preview')
+            ->modalDescription('Membuat video 60 detik di antrean. Tidak mengirim apa pun ke Buffer.')
+            ->schema([
+                Select::make('listing_id')
+                    ->label('Lowongan')
+                    ->options(fn () => LokerGianyarListing::query()->postable()->mediaAvailable()->latest('id')->limit(200)
+                        ->get(['id', 'details'])->mapWithKeys(fn ($listing) => [
+                            $listing->id => '#'.$listing->id.' · '.Str::limit(Str::before($listing->details, "\n"), 120),
+                        ])->all())
+                    ->searchable()
+                    ->required(),
+            ])
+            ->action(function (array $data) {
+                if ($this->bailIfSyncQueue()) {
+                    return;
+                }
+                try {
+                    app(LokerGianyarBufferTest::class)->queuePreview($this->getRecord()->id, (int) $data['listing_id']);
+                    $this->getRecord()->refresh();
+                    Notification::make()->success()->title('Preview Loker masuk antrean')->body('Klik Refresh Status untuk memeriksa hasil. Tidak ada posting.')->send();
+                } catch (\Throwable $error) {
+                    Notification::make()->danger()->title('Preview tidak dapat dibuat')->body($error->getMessage())->send();
+                }
+            });
     }
 
+    protected function postLokerTestAction(): Action
+    {
+        return Action::make('post_loker_gianyar')
+            ->label('Tes — 2. Post Loker ke Buffer')
+            ->icon('heroicon-o-paper-airplane')
+            ->color('danger')
+            ->visible(fn () => $this->getRecord()->promote_loker_gianyar)
+            ->disabled(fn () => $this->getRecord()->test_status !== BufferAccount::TEST_STATUS_READY
+                || $this->getRecord()->test_product_kind !== BufferAccount::PRODUCT_LOKER_GIANYAR)
+            ->requiresConfirmation()
+            ->modalHeading('Kirim posting sungguhan ke Buffer?')
+            ->modalDescription(fn () => 'Lowongan #'.($this->getRecord()->test_loker_preview['listing_id'] ?? '—')
+                .' akan dikirim sekarang ke '.count($this->getRecord()->test_loker_preview['channels'] ?? [])
+                .' channel terpilih. Ini bukan draft. Jadwal autopost tidak berubah.')
+            ->modalSubmitActionLabel('Kirim ke Buffer sekarang')
+            ->schema([Hidden::make('preview_token')])
+            ->fillForm(fn () => ['preview_token' => $this->getRecord()->test_loker_preview['token'] ?? null])
+            ->action(function (array $data) {
+                try {
+                    $post = app(LokerGianyarBufferTest::class)->publish($this->getRecord()->id, $data['preview_token'] ?? null, app(BufferService::class));
+                    $this->getRecord()->refresh();
+                    $ok = $post->successfulChannelCount();
+                    $failed = $post->failedChannelCount();
+                    $notification = Notification::make()->body('Lihat riwayat Buffer #'.$post->id.'. Preview ini tidak akan dikirim ulang.');
+                    if ($ok && ! $failed) {
+                        $notification->success()->title("Buffer menerima posting di {$ok} channel")->send();
+                    } else {
+                        $notification->warning()->persistent()->title("{$ok} channel terkonfirmasi; periksa Buffer sebelum mencoba lagi")->send();
+                    }
+                } catch (\Throwable $error) {
+                    Notification::make()->warning()->title('Tidak dapat mengirim preview Loker')->body($error->getMessage())->send();
+                }
+            });
+    }
+
+       
+                                                                            
+                                                                            
+                                                                        
+                                                                       
+                                                                        
+                  
+       
+    protected function resetTestStateAction(): Action
+    {
+        return Action::make('resetTestState')
+            ->label('Reset Tes')
+            ->icon('heroicon-o-x-circle')
+            ->color('gray')
+            ->visible(fn () => $this->getRecord()->test_status !== BufferAccount::TEST_STATUS_IDLE)
+            ->requiresConfirmation()
+            ->modalHeading('Reset status tes ke idle?')
+            ->modalDescription(fn () => $this->getRecord()->test_status === BufferAccount::TEST_STATUS_LOKER_SUBMITTED
+                ? 'Periksa hasil pengiriman di Buffer sebelum mereset. Reset tidak membatalkan atau menghapus posting di Buffer.'
+                : 'Akan menghapus video tes yang sudah di-generate (kalau ada). Tidak akan menghapus video di Buffer kalau sudah di-post.')
+            ->action(function () {
+                $this->getRecord()->clearTestState();
+                Notification::make()
+                    ->success()
+                    ->title('Status tes di-reset ke idle')
+                    ->send();
+            });
+    }
+
+    protected function refreshStatusAction(): Action
+    {
+        return Action::make('refreshStatus')
+            ->label('Refresh Status')
+            ->icon('heroicon-o-arrow-path')
+            ->color('gray')
+            ->visible(fn () => $this->getRecord()->test_status === BufferAccount::TEST_STATUS_GENERATING)
+            ->action(function () {
+                                                                            
+                                                                          
+                                                            
+                $status = $this->getRecord()->fresh()->test_status;
+                Notification::make()
+                    ->title('Status: '.$status)
+                    ->info()
+                    ->send();
+            });
+    }
+
+    protected function generateTestVideoAction(): Action
+    {
+        return Action::make('generateTestVideo')
+            ->visible(fn () => ! $this->getRecord()->promote_loker_gianyar)
+            ->label(fn () => $this->isGeneratingActively($this->getRecord())
+                ? 'Tes — 1. Sedang Generate…'
+                : 'Tes — 1. Generate Video')
+            ->icon('heroicon-o-film')
+            ->color('primary')
+                                                                       
+                                                                          
+                                                                      
+            ->disabled(fn () => $this->isGeneratingActively($this->getRecord()))
+            ->requiresConfirmation()
+            ->modalHeading('Generate video tes?')
+            ->modalDescription('Akan dipilih satu properti Published secara acak, lalu video di-generate di background queue (~30 detik). Klik "Refresh Status" setelah beberapa saat untuk cek apakah sudah siap.')
+            ->action(function () {
+                                                 
+                $record = $this->getRecord();
+
+                                                                              
+                                                                             
+                if ($record->isSeratusArt()) {
+                    if ($this->bailIfSyncQueue()) {
+                        return;
+                    }
+
+                    $record->fill([
+                        'test_status' => BufferAccount::TEST_STATUS_GENERATING,
+                        'test_property_id' => null,
+                        'test_product_kind' => null,
+                        'test_video_s3_key' => null,
+                        'test_image_url' => null,
+                        'test_caption' => null,
+                        'test_error' => null,
+                        'test_started_at' => now(),
+                    ])->save();
+
+                    GenerateBufferTestVideo::dispatch($record->id);
+
+                    Notification::make()
+                        ->success()
+                        ->title('Video di-generate di background')
+                        ->body("Produk Seratus Art dipilih acak. Refresh halaman atau klik 'Refresh Status' setelah ~30 detik.")
+                        ->send();
+
+                    return;
+                }
+
+                $property = Property::query()
+                    ->where('status', 'Published')
+                    ->inRandomOrder()
+                    ->first();
+
+                if (! $property) {
+                    Notification::make()
+                        ->danger()
+                        ->title('Tidak ada properti Published')
+                        ->send();
+
+                    return;
+                }
+
+                if ($this->bailIfSyncQueue()) {
+                    return;
+                }
+
+                                                                           
+                                                                         
+                                                                  
+                $record->fill([
+                    'test_status' => BufferAccount::TEST_STATUS_GENERATING,
+                    'test_property_id' => $property->id,
+                    'test_product_kind' => null,
+                    'test_video_s3_key' => null,
+                    'test_image_url' => null,
+                    'test_caption' => null,
+                    'test_error' => null,
+                    'test_started_at' => now(),
+                ])->save();
+
+                GenerateBufferTestVideo::dispatch($record->id);
+
+                Notification::make()
+                    ->success()
+                    ->title('Video di-generate di background')
+                    ->body("Properti: {$property->title}. Refresh halaman atau klik 'Refresh Status' setelah ~30 detik.")
+                    ->send();
+            });
+    }
+
+    protected function postTestToBufferAction(): Action
+    {
+        return Action::make('postTestToBuffer')
+            ->visible(fn () => ! $this->getRecord()->promote_loker_gianyar)
+            ->label('Tes — 2. Post ke Buffer')
+            ->icon('heroicon-o-paper-airplane')
+            ->color('success')
+                                                                               
+                                                                               
+                                                                              
+                                                                         
+                                                                           
+                                                                         
+            ->requiresConfirmation()
+            ->modalHeading('Post video tes ke Buffer?')
+            ->modalDescription('Akan dikirim ke semua channel yang dipilih untuk akun ini.')
+            ->action(function () {
+                                                 
+                $record = $this->getRecord();
+
+                                                                               
+                                                                               
+                                                                           
+                if (filled($record->test_product_kind)) {
+                    $label = OtherProductContentBuilder::label($record->test_product_kind);
+                    Notification::make()
+                        ->warning()
+                        ->title('Video ini untuk produk lain')
+                        ->body("Pakai tombol \"Post {$label} ke Buffer\".")
+                        ->send();
+
+                    return;
+                }
+
+                $this->sendReadyVideoToBuffer(allowMirror: true);
+            });
+    }
+
+       
+                                                                             
+                                                                                
+                                                                
+       
+    protected function generateOtherProductAction(string $kind, string $toggleColumn): Action
+    {
+        $label = OtherProductContentBuilder::label($kind);
+        $isImageOnly = $kind === BufferAccount::PRODUCT_MASTER_CPNS;
+
+        return Action::make('generate_'.$kind)
+            ->label($isImageOnly ? "Tes — Pilih Gambar {$label}" : "Tes — Generate {$label}")
+            ->icon($isImageOnly ? 'heroicon-o-photo' : 'heroicon-o-film')
+            ->color('primary')
+            ->visible(fn () => ! $this->getRecord()->promote_loker_gianyar && (bool) $this->getRecord()->{$toggleColumn})
+            ->disabled(fn () => $this->isGeneratingActively($this->getRecord()))
+            ->requiresConfirmation()
+            ->modalHeading($isImageOnly ? "Pilih gambar acak {$label}?" : "Generate video {$label}?")
+            ->modalDescription($isImageOnly
+                ? 'Satu gambar acak dari JSON akan disiapkan tanpa perubahan atau overlay teks.'
+                : 'Video di-generate di background queue (~30 detik). Klik "Refresh Status" setelah beberapa saat.')
+                                                                                  
+                                                                                 
+                                                          
+            ->schema($kind === BufferAccount::PRODUCT_LELANG ? [
+                Select::make('auction_id')
+                    ->label('Lot lelang')
+                    ->placeholder('Otomatis — lot berikutnya menurut rotasi')
+                    ->options(fn () => $this->lelangLotOptions())
+                    ->searchable()
+                    ->helperText('Kosongkan untuk memakai pilihan otomatis. Lot yang posting sosialnya dinonaktifkan tidak dapat dipilih.'),
+            ] : [])
+            ->action(function (array $data) use ($kind, $label, $isImageOnly) {
+                                                 
+                $record = $this->getRecord();
+
+                if ($isImageOnly) {
+                    $imageUrl = app(OtherProductMediaResolver::class)
+                        ->masterCpnsImage($record->master_cpns_json);
+                    if (! $imageUrl) {
+                        Notification::make()
+                            ->danger()
+                            ->title('JSON Master CPNS tidak valid')
+                            ->body('Tidak ditemukan URL gambar HTTP(S) yang bisa dipakai.')
+                            ->send();
+
+                        return;
+                    }
+
+                    $record->fill([
+                        'test_status' => BufferAccount::TEST_STATUS_READY,
+                        'test_property_id' => null,
+                        'test_product_kind' => $kind,
+                        'test_video_s3_key' => null,
+                        'test_image_url' => $imageUrl,
+                        'test_caption' => OtherProductContentBuilder::caption($kind),
+                        'test_error' => null,
+                        'test_started_at' => now(),
+                    ])->save();
+
+                    Notification::make()
+                        ->success()
+                        ->title('Gambar acak sudah dipilih')
+                        ->body("Produk: {$label}. Gambar dan caption siap diperiksa.")
+                        ->send();
+
+                    return;
+                }
+
+                if (! $isImageOnly && $this->bailIfSyncQueue()) {
+                    return;
+                }
+
+                $record->fill([
+                    'test_status' => BufferAccount::TEST_STATUS_GENERATING,
+                    'test_property_id' => null,
+                    'test_product_kind' => $kind,
+                    'test_video_s3_key' => null,
+                    'test_image_url' => null,
+                    'test_caption' => null,
+                    'test_error' => null,
+                    'test_started_at' => now(),
+                ])->save();
+
+                $chosenAuctionId = $kind === BufferAccount::PRODUCT_LELANG
+                    ? (filled($data['auction_id'] ?? null) ? (int) $data['auction_id'] : null)
+                    : null;
+
+                GenerateBufferTestVideo::dispatch($record->id, $kind, $chosenAuctionId);
+
+                Notification::make()
+                    ->success()
+                    ->title($isImageOnly ? 'Gambar acak sudah dipilih' : 'Video di-generate di background')
+                    ->body($isImageOnly
+                        ? "Produk: {$label}. Gambar dan caption siap diperiksa."
+                        : "Produk: {$label}. Refresh halaman atau klik 'Refresh Status' setelah ~30 detik.")
+                    ->send();
+            });
+    }
+
+       
+                                                                               
+                                                                          
+       
     protected function postOtherProductAction(string $kind, string $toggleColumn): Action
     {
-        $label = 'Lelang';
+        $label = OtherProductContentBuilder::label($kind);
         $isImageOnly = $kind === BufferAccount::PRODUCT_MASTER_CPNS;
 
         return Action::make('post_'.$kind)
@@ -77,7 +467,7 @@ class EditBufferAccount extends EditRecord
                 ? 'Pengiriman pertama memakai channel terpilih. Coba lagi hanya untuk channel yang ditolak Buffer; hasil yang belum pasti harus diperiksa di Buffer.'
                 : 'Akan dikirim ke semua channel yang dipilih untuk akun ini.')
             ->action(function () use ($kind, $label, $isImageOnly) {
-                /** @var BufferAccount $record */
+                                                 
                 $record = $this->getRecord();
 
                 if ($record->test_product_kind !== $kind) {
@@ -92,37 +482,83 @@ class EditBufferAccount extends EditRecord
                     return;
                 }
 
-                // No mirror: there is no real property listing behind a promo
-                // reel (the pinned property, if any, is only a photo source).
+                                                                              
+                                                                              
                 $this->sendReadyVideoToBuffer(allowMirror: false);
             });
     }
 
-    /**
-     * Shared Step-2 posting logic for every "Post ke Buffer" button. Reads the
-     * ready test slot (video + caption) off the record, batches all selected
-     * channels into one Buffer request, mirrors to SocialMediaPost when
-     * $allowMirror is true and a real property is pinned, and clears the test
-     * state on full success.
-     */
+       
+                                                          
+      
+                                                                                  
+                                                                                    
+                                                                              
+      
+                                 
+       
+    protected function lelangLotOptions(): array
+    {
+        $eligibleIds = app(AuctionSelector::class)->eligibleQuery()->pluck('id')->all();
+
+        return Auction::query()
+            ->where('status', Auction::STATUS_ACTIVE)
+            ->where('social_posting_enabled', true)
+            ->orderByRaw('CASE WHEN id IN ('.(empty($eligibleIds) ? '0' : implode(',', $eligibleIds)).') THEN 0 ELSE 1 END')
+            ->orderBy('batas_akhir_penawaran')
+            ->limit(200)
+            ->get()
+            ->mapWithKeys(function (Auction $auction) use ($eligibleIds) {
+                $deadline = $auction->batas_akhir_penawaran
+                    ? $auction->batas_akhir_penawaran->timezone('Asia/Makassar')->format('d M Y')
+                    : 'tanpa batas';
+                $mark = in_array($auction->id, $eligibleIds, true) ? '' : ' — di luar rotasi';
+
+                return [$auction->id => "#{$auction->id} · {$auction->title} · tutup {$deadline}{$mark}"];
+            })
+            ->all();
+    }
+
+       
+                                                                              
+                                                                            
+                           
+       
+    protected function bailIfSyncQueue(): bool
+    {
+        if (config('queue.default') !== 'sync') {
+            return false;
+        }
+        Notification::make()
+            ->danger()
+            ->title('Queue connection adalah "sync"')
+            ->body('FFmpeg tidak bisa jalan di HTTP request. Set QUEUE_CONNECTION ke "database" atau "redis" di production env, lalu pastikan ada queue worker aktif.')
+            ->persistent()
+            ->send();
+
+        return true;
+    }
+
+       
+                                                                               
+                                                                             
+                                                                        
+                                                                              
+                             
+       
     protected function sendReadyVideoToBuffer(bool $allowMirror): void
     {
-        /** @var BufferAccount $record */
+                                         
         $record = $this->getRecord();
-        if ($allowMirror || ! app()->environment('testing') || ! str_starts_with($record->name, 'Synthetic Buffer Test ')
-            || $record->getConnection()->getDatabaseName() !== ':memory:'
-            || $record->test_product_kind !== BufferAccount::PRODUCT_LELANG) {
-            throw new \LogicException('Only the synthetic auction test slot may be sent.');
-        }
         if ($record->fresh()->promote_loker_gianyar) {
             Notification::make()->warning()->title('Akun ini hanya untuk Loker Gianyar melalui jadwal otomatis')->send();
 
             return;
         }
 
-        // Log entry so "nothing happens" is at least visible in the Laravel
-        // log — previously the body could throw before any Notification fired
-        // (e.g. S3 driver config) and the user saw a silent no-op.
+                                                                            
+                                                                              
+                                                                   
         Log::info('postTestToBuffer: action fired', [
             'buffer_account_id' => $record->id,
             'test_status' => $record->test_status,
@@ -181,11 +617,11 @@ class EditBufferAccount extends EditRecord
             return;
         }
 
-        // Use the unsigned public URL — PropertyVideoBuilder uploads with
-        // 'public' ACL specifically so Buffer can fetch the file without auth.
-        // Pre-signed URLs broke Buffer because AWS S3 signs the URL
-        // method-bound (typically GET), and Buffer's fetcher does a HEAD first
-        // → signature mismatch → 403.
+                                                                          
+                                                                               
+                                                                    
+                                                                               
+                                      
         $mediaUrl = $isImageOnly
             ? $record->test_image_url
             : BufferVideoReference::publicUrl($record->test_video_s3_key);
@@ -198,19 +634,19 @@ class EditBufferAccount extends EditRecord
         $buffer = app(BufferService::class);
         $caption = $record->test_caption ?? 'Test post';
 
-        // Resolve channel_id → service so we can attach the right
-        // service-specific metadata per channel. Instagram/Facebook reject
-        // createPost without `metadata.{service}.type`.
+                                                                  
+                                                                           
+                                                        
         $serviceByChannel = $buffer->resolveChannelServices($record);
-        // A pinned property only carries a location tag for real listings;
-        // for promo reels we skip the mirror entirely, so don't tag either.
+                                                                           
+                                                                            
         $locationTag = ($allowMirror && $record->testProperty)
             ? BufferCaptionBuilder::kabupatenLabel($record->testProperty)
             : null;
 
-        // Batch all channels into one HTTP request via aliased GraphQL
-        // mutations — Buffer's rate limit counts the request, not each
-        // operation, so this is 1 API call regardless of channel count.
+                                                                       
+                                                                       
+                                                                        
         $posts = array_map(
             fn ($channelId) => array_filter([
                 'channelId' => $channelId,
@@ -271,9 +707,9 @@ class EditBufferAccount extends EditRecord
             'failures' => count($failures),
         ]);
 
-        // Mirror successful channels into a SocialMediaPost row so the Social
-        // Media Manager dashboard reflects the Buffer post. Skipped for promo
-        // reels — there is no real listing behind them.
+                                                                              
+                                                                              
+                                                        
         if ($allowMirror && ! $isAuction && ! empty($successes) && $record->testProperty) {
             app(SocialMediaPostMirror::class)->mirror(
                 $record->testProperty,
@@ -313,4 +749,22 @@ class EditBufferAccount extends EditRecord
         }
     }
 
+       
+                                                                            
+                                                                           
+                                                                        
+                                                                     
+                                   
+       
+    protected function isGeneratingActively(BufferAccount $record): bool
+    {
+        if ($record->test_status !== BufferAccount::TEST_STATUS_GENERATING) {
+            return false;
+        }
+        if (! $record->test_started_at) {
+            return false;                                             
+        }
+
+        return $record->test_started_at->gt(now()->subMinutes(10));
+    }
 }

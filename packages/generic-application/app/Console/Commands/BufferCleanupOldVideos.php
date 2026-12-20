@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\BufferGeneratedVideoRetention;
-use App\BuildSafe\FixtureBufferTransport as BufferService;
+use App\Services\BufferService;
 use App\Services\RetiredSocialRenderCleanup;
 use App\Support\MediaStorage;
 use Illuminate\Console\Command;
@@ -43,7 +43,7 @@ class BufferCleanupOldVideos extends Command
             $dryRun = (bool) $this->option('dry-run');
             $disk = media_disk();
             $stats = $retention->clean($disk, $buffer, $hours, $limit, $dryRun);
-            // Preserve the separate retention for retired native generated assets.
+                                                                                   
             $retired = app(RetiredSocialRenderCleanup::class)->run($disk, $dryRun);
             $action = $dryRun ? '[dry-run] would delete' : 'deleted';
             $this->info("buffer:cleanup-old-videos: {$action} {$stats['deleted']} generated files ({$stats['bytes']} bytes); {$stats['protected']} protected; {$stats['untracked']} untracked; {$stats['newly_tracked']} newly tracked; {$stats['legacy_review']} legacy files retained for review; {$stats['errors']} errors; {$stats['lookup_errors']} lookup failures.");

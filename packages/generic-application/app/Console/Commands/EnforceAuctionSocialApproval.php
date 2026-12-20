@@ -20,7 +20,7 @@ class EnforceAuctionSocialApproval extends Command
             return self::SUCCESS;
         }
         $failed = 0;
-        // Drain the legacy ledger gradually; prioritize active lots and never sweep all history in one tick.
+                                                                                                             
         $auctions = Auction::withTrashed()->whereHas('bufferPosts', fn ($posts) => $posts->where('status', '!=', 'deleted'))
             ->where(fn ($q) => $q->whereNull('social_cleanup_checked_at')
                 ->orWhere('social_cleanup_status', 'pending')

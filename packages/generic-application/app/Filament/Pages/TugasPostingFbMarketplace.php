@@ -60,8 +60,8 @@ class TugasPostingFbMarketplace extends Page
                         ->whereNotIn('id', fn ($references) => $references->select('reference_id')->from('fb_marketplace_reference_links'))
                         ->where('status', 'active')->where('approval_verified', true), '<', 3);
                 }
-                // Keep an invalidated link visible even if three other real offers
-                // already meet the target; no silent completion through raw counts.
+                                                                                   
+                                                                                    
                 $q->orWhereExists(function ($links) {
                     $links->selectRaw('1')->from('fb_marketplace_reference_links as links')
                         ->join('fb_marketplace_listings as ref', 'ref.id', '=', 'links.reference_id')

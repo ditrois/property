@@ -26,9 +26,9 @@ use App\Models\Location;
 use App\Models\People;
 
 if (!function_exists('format_price_idr')) {
-    /**
-     * Format price in Indonesian format (Ribu, Juta, Miliar)
-     */
+       
+                                                             
+       
     function format_price_idr($price)
     {
         if ($price >= 1000000000) {
@@ -57,9 +57,9 @@ class PropertiesTable
     public static function configure(Table $table): Table
     {
         return $table
-            // The title description reads people for every visible admin row.
-            // Eager-load once per page, without loading private contacts for
-            // roles whose table never displays them.
+                                                                              
+                                                                             
+                                                     
             ->modifyQueryUsing(fn (Builder $query) => $query->when(
                 auth()->user()?->role === 'Admin',
                 fn (Builder $query) => $query->with('people:id,name'),
@@ -274,7 +274,7 @@ class PropertiesTable
                             ->label('Harga Jual Maksimal')
                             ->numeric()
                             ->prefix('Rp')
-                            ->helperText('Contoh: 5000000000 untuk 5 Miliar'),
+                            ->helperText(\App\Support\RuntimePolicy::text('texts.setting_0042')),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return $query
@@ -299,12 +299,12 @@ class PropertiesTable
                             ->label('Harga Global Maksimal')
                             ->numeric()
                             ->prefix('Rp')
-                            ->helperText('Contoh: 10000000000 untuk 10 Miliar'),
+                            ->helperText(\App\Support\RuntimePolicy::text('texts.setting_0154')),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         if ($query->getConnection()->getDriverName() === 'sqlite') {
-                            // Use the generated numeric value: integer SQL division
-                            // truncates cents and disagrees with public price filters.
+                                                                                    
+                                                                                       
                             return $query
                                 ->when($data['min_harga_global'] ?? null, fn (Builder $query, $price): Builder => $query->where('harga_global', '>=', $price))
                                 ->when($data['max_harga_global'] ?? null, fn (Builder $query, $price): Builder => $query->where('harga_global', '<=', $price));
@@ -315,7 +315,7 @@ class PropertiesTable
                                 $data['min_harga_global'] ?? $data['max_harga_global'],
                                 function (Builder $query) use ($data): Builder {
                                     return $query->where(function ($q) use ($data) {
-                                        // For 'are' type: calculate global price
+                                                                                 
                                         $q->where(function ($subQ) use ($data) {
                                             $subQ->where('harga_per', 'are');
                                             if ($data['min_harga_global']) {
@@ -325,7 +325,7 @@ class PropertiesTable
                                                 $subQ->whereRaw('(harga_jual * luas_tanah / 100) <= ?', [$data['max_harga_global']]);
                                             }
                                         })
-                                        // For 'global' type: use harga_jual directly
+                                                                                     
                                         ->orWhere(function ($subQ) use ($data) {
                                             $subQ->where('harga_per', 'global');
                                             if ($data['min_harga_global']) {

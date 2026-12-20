@@ -9,7 +9,7 @@ class ListTugasLengkapiLelang extends ListRecords
 {
     protected static string $resource = TugasLengkapiLelangResource::class;
 
-    /** Nothing to create here: the lots arrive from the sync. */
+                                                                 
     protected function getHeaderActions(): array
     {
         return [];

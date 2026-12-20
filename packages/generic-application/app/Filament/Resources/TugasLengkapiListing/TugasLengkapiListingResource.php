@@ -62,7 +62,7 @@ class TugasLengkapiListingResource extends Resource
             ->where('property_lister_id', auth()->id())
             ->where(function($query) {
                 $query->where(function($q) {
-                    // No foto SHM (only for category_id == 3 and shm_not_provided = false)
+                                                                                           
                     $q->where('category_id', '=', 3)
                       ->where('shm_not_provided', '=', false)
                       ->where(function($subQ) {
@@ -71,12 +71,12 @@ class TugasLengkapiListingResource extends Resource
                       });
                 })
                 ->orWhere(function($q) {
-                    // No Google Maps link
+                                          
                     $q->whereNull('link_gmaps')
                       ->orWhere('link_gmaps', '');
                 })
                 ->orWhere(function($q) {
-                    // No foto zona (only for category_id == 3 and shm_not_provided = false)
+                                                                                            
                     $q->where('category_id', '=', 3)
                       ->where('shm_not_provided', '=', false)
                       ->where(function($subQ) {
@@ -85,16 +85,16 @@ class TugasLengkapiListingResource extends Resource
                       });
                 })
                 ->orWhere(function($q) {
-                    // No orang terkait
+                                       
                     $q->whereDoesntHave('people');
                 })
                 ->orWhere(function($q) {
-                    // No komisi
+                                
                     $q->whereNull('komisi')
                       ->orWhere('komisi', '');
                 })
                 ->orWhere(function($q) {
-                    // No property images or < 3 images
+                                                       
                     $q->whereNull('photos')
                       ->orWhereJsonLength('photos', '<', 3);
                 });
@@ -122,7 +122,7 @@ class TugasLengkapiListingResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+              
         ];
     }
 

@@ -19,33 +19,33 @@ class ListTugasGambarUtama extends ListRecords
         return [];
     }
 
-    /**
-     * A row leaves this queue the moment its image is chosen, so the table is
-     * scoped to the pending set rather than filtered in the view.
-     */
+       
+                                                                              
+                                                                  
+       
     protected function getTableQuery(): ?Builder
     {
         return TugasGambarUtamaResource::pendingQuery();
     }
 
-    /**
-     * Called by the picker modal when an image is clicked.
-     *
-     * Authorised against PropertyResource::canEdit rather than "is it in my
-     * queue": the queue is a listing filter, not a permission, and a Livewire
-     * method is reachable with any id a caller cares to send. canEdit is the
-     * rule that already governs who may change a property — Promotor only their
-     * own, staff any.
-     */
+       
+                                                           
+      
+                                                                            
+                                                                              
+                                                                             
+                                                                                
+                      
+       
     public function setPrimaryImage(int $property, string $path): void
     {
         $record = Property::query()->findOrFail($property);
 
         abort_unless(PropertyResource::canEdit($record), 403);
 
-        // Only a path that belongs to this property. Without this the parameter
-        // would let any string be written into primary_image, which the public
-        // cover resolver would then have to shrug off as stale.
+                                                                                
+                                                                               
+                                                                
         $allowed = array_column(PropertyPrimaryImage::gridItems($record), 'path');
 
         if (! in_array($path, $allowed, true)) {

@@ -7,9 +7,9 @@ use Filament\Tables;
 use Filament\Tables\Table;
 
 if (!function_exists('format_price_idr')) {
-    /**
-     * Format price in Indonesian format (Ribu, Juta, Miliar)
-     */
+       
+                                                             
+       
     function format_price_idr($price)
     {
         if ($price === null) {
@@ -101,7 +101,7 @@ class TugasPostingsTable
             ])
             ->recordUrl(fn ($record) => \App\Filament\Resources\SocialMediaPosts\SocialMediaPostResource::getUrl('create', ['property_id' => $record->id]))
             ->bulkActions([
-                // Remove bulk actions if not needed
+                                                    
             ]);
     }
 

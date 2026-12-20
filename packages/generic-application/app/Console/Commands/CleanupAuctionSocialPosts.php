@@ -4,8 +4,8 @@ namespace App\Console\Commands;
 
 use App\Models\Auction;
 use App\Models\BufferPost;
-use App\BuildSafe\FixtureBufferTransport as BufferService;
-use App\Support\AuctionCataloguePresentation as LelangCaptionBuilder;
+use App\Services\BufferService;
+use App\Services\Lelang\LelangCaptionBuilder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 
@@ -17,10 +17,10 @@ class CleanupAuctionSocialPosts extends Command
 
     public function handle(BufferService $buffer): int
     {
-        // The caption deliberately publishes a date two days before the real
-        // deadline. It is date-only, so keep the post for that entire WITA day
-        // and remove it from the following midnight. The old `now()->addDays(2)`
-        // comparison removed posts part-way through the date shown to users.
+                                                                             
+                                                                               
+                                                                                 
+                                                                             
         $cutoff = now('Asia/Makassar')->startOfDay()
             ->addDays(LelangCaptionBuilder::PUBLISHED_DEADLINE_LEAD_DAYS);
         $auctions = Auction::query()

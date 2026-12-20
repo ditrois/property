@@ -62,7 +62,7 @@ class ActivitiesTable
             ])
             ->bulkActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make()->visible(false), // prevent accidental log deletions
+                    DeleteBulkAction::make()->visible(false),                                    
                 ]),
             ]);
     }

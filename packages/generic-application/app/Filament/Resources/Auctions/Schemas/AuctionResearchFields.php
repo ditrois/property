@@ -9,16 +9,16 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 
-/**
- * The facts a buyer asks about that lelang.go.id never sends — the research task.
- *
- * Defined once and used twice: the full auction form shows them in a Detail
- * Tambahan section, and the Tugas Lengkapi Lot modal shows nothing else. Two
- * copies would drift the moment an option list changes.
- */
+   
+                                                                            
+  
+                                                                            
+                                                                             
+                                                        
+   
 class AuctionResearchFields
 {
-    /** @return array<int, mixed> */
+                                    
     public static function all(): array
     {
         return [
@@ -58,10 +58,10 @@ class AuctionResearchFields
                     'Jalan setapak' => 'Jalan setapak',
                 ]),
 
-            // Free text, unlike properties.hadap_ke: a lot can face two
-            // directions at once, or be a hook, and a compass select cannot say
-            // that. The datalist keeps the usual answers one keystroke away
-            // without constraining the field.
+                                                                        
+                                                                                
+                                                                            
+                                              
             TextInput::make('hadap_ke')
                 ->label('Hadap Ke')
                 ->datalist([

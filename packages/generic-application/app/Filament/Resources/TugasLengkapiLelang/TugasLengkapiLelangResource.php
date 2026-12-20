@@ -12,13 +12,13 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
-/**
- * The lots we are promoting whose research is unfinished — issue #1054.
- *
- * Sits in the Lelang group rather than under "Tugas Saya" because an auction lot
- * has no owner: unlike a property there is no lister to assign it to, and only
- * an Admin ever sees it.
- */
+   
+                                                                        
+  
+                                                                                 
+                                                                               
+                         
+   
 class TugasLengkapiLelangResource extends Resource
 {
     protected static ?string $model = Auction::class;
@@ -43,7 +43,7 @@ class TugasLengkapiLelangResource extends Resource
         return 2;
     }
 
-    /** Matches AuctionResource::canEdit — only an Admin writes to a lot. */
+                                                                            
     public static function canAccess(): bool
     {
         return auth()->user()?->role === 'Admin';
@@ -64,14 +64,14 @@ class TugasLengkapiLelangResource extends Resource
         return false;
     }
 
-    /**
-     * The promoted pool, minus the lots already done.
-     *
-     * Public and shared with the table so the badge cannot disagree with the
-     * list it sits beside. Eligibility is AuctionSelector's, untouched: a lot
-     * with no photos, or with a bidding deadline inside the promotion window,
-     * will never be posted — researching it would be work nobody consumes.
-     */
+       
+                                                      
+      
+                                                                             
+                                                                              
+                                                                              
+                                                                           
+       
     public static function incompleteQuery(): Builder
     {
         return (new AuctionSelector)->orderedResearchQuery()->where('detail_incomplete', true);

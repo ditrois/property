@@ -17,8 +17,8 @@ class TugasPostingStats extends BaseWidget
     {
         $user = auth()->user();
 
-        // Resolve which user the stats are for: an Admin's tab overrides;
-        // otherwise we always show the current user's numbers.
+                                                                          
+                                                               
         $selectedUserId = $user->id;
 
         if ($user->role === 'Admin' && $this->activeTab && str_starts_with($this->activeTab, 'user_')) {
@@ -27,10 +27,10 @@ class TugasPostingStats extends BaseWidget
             $selectedUserId = null;
         }
 
-        // Stats track the number of distinct Published properties so the
-        // 'Harus Posting' counters match the property count in the table
-        // below. The priority cadence still governs which properties stay
-        // in the queue — see TugasPostingResource::applyPriorityQuotaFilter.
+                                                                         
+                                                                         
+                                                                          
+                                                                             
         $weeklyTarget = Property::where('status', 'Published')->count();
 
         $postedThisWeekQuery = SocialMediaPost::query()
@@ -57,7 +57,7 @@ class TugasPostingStats extends BaseWidget
 
         $toPostThisWeek = max(0, $weeklyTarget - $postedThisWeek);
 
-        // "Catch up if behind" daily distribution across 5 working days.
+                                                                         
         $dayOfWeek = (int) date('N');
         if ($dayOfWeek <= 3) {
             $toPostToday = $weeklyTarget > 0 ? (int) ceil($weeklyTarget / 5) : 0;

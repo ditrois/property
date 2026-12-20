@@ -99,8 +99,8 @@ class AuctionInfolist
                         TextEntry::make('hadap_ke')
                             ->label('Hadap Ke')
                             ->placeholder(fn (Auction $record): string => self::placeholderFor($record, 'hadap_ke')),
-                        // The screenshot, or — when there is none — the same
-                        // found/not-applicable distinction the text entries make.
+                                                                             
+                                                                                  
                         ImageEntry::make('photo_bidang')
                             ->label('Screenshot Bidang (Sentuh Tanahku)')
                             ->state(fn (Auction $record): array => collect($record->photo_bidang ?? [])
@@ -200,11 +200,11 @@ class AuctionInfolist
             ]);
     }
 
-    /**
-     * "Nobody could find it" and "this lot has none" are different facts, and a
-     * blank dash says neither. An item an Admin ticked as not applicable — a
-     * vehicle lot's zoning, say — says so here.
-     */
+       
+                                                                                
+                                                                             
+                                                
+       
     private static function placeholderFor(Auction $record, string $item): string
     {
         return in_array($item, (array) ($record->detail_tidak_tersedia ?? []), true)

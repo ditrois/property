@@ -30,7 +30,7 @@ class PublicSettings extends Page
 
     protected string $view = 'filament.pages.public-settings';
 
-    /** @var array<string, mixed>|null */
+                                         
     public ?array $data = [];
 
     public static function canAccess(): bool

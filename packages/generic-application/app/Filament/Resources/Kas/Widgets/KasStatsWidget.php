@@ -10,12 +10,12 @@ use Illuminate\Database\Eloquent\Builder;
 
 class KasStatsWidget extends BaseWidget
 {
-    /**
-     * Selected month and year drive the three "Bulan Ini" stats — pendapatan,
-     * pengeluaran, keuntungan. Defaults to the current month so the widget
-     * still shows the current period on first load (matching the prior
-     * behaviour before the filter was added).
-     */
+       
+                                                                              
+                                                                           
+                                                                       
+                                              
+       
     public ?int $selectedMonth = null;
 
     public ?int $selectedYear = null;
@@ -111,9 +111,9 @@ class KasStatsWidget extends BaseWidget
         ];
     }
 
-    /**
-     * @return array<int, string>
-     */
+       
+                                 
+       
     public function getMonthOptions(): array
     {
         return [
@@ -123,9 +123,9 @@ class KasStatsWidget extends BaseWidget
         ];
     }
 
-    /**
-     * @return array<int, string>
-     */
+       
+                                 
+       
     public function getKasUnitOptions(): array
     {
         return KasUnit::query()
@@ -134,13 +134,13 @@ class KasStatsWidget extends BaseWidget
             ->all();
     }
 
-    /**
-     * Year range spans 5 years back through 1 year forward — enough to cover
-     * historical bookkeeping and any forward-dated entries without exploding
-     * the dropdown.
-     *
-     * @return array<int, int>
-     */
+       
+                                                                             
+                                                                             
+                    
+      
+                              
+       
     public function getYearOptions(): array
     {
         $currentYear = now()->year;

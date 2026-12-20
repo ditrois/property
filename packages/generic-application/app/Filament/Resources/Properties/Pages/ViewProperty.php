@@ -54,7 +54,7 @@ class ViewProperty extends ViewRecord
     {
         $actions = [];
 
-        // Add Tugas Update Status actions if coming from that page
+                                                                   
         if ($this->fromTugasUpdateStatus) {
             $actions[] = ConfirmPropertyAvailabilityAction::make()
                 ->after(function () {
@@ -77,7 +77,7 @@ class ViewProperty extends ViewRecord
                         ->success()
                         ->send();
 
-                    // Redirect back to remove the from parameter
+                                                                 
                     $this->redirect(route('filament.dashboard.resources.properties.view', $this->record));
                 });
 
@@ -97,11 +97,11 @@ class ViewProperty extends ViewRecord
                         ->success()
                         ->send();
 
-                    // Redirect back to remove the from parameter
+                                                                 
                     $this->redirect(route('filament.dashboard.resources.properties.view', $this->record));
                 });
 
-            // Add a divider between action groups
+                                                  
             $actions[] = InfolistAction::make('divider')
                 ->label('')
                 ->color('gray')
@@ -109,7 +109,7 @@ class ViewProperty extends ViewRecord
                 ->disabled();
         }
 
-        // Add existing actions
+                               
         $actions = array_merge($actions, [
             InfolistAction::make('facebookMarketplace')
                 ->label('FB Marketplace')

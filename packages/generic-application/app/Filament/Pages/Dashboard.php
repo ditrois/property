@@ -19,28 +19,28 @@ class Dashboard extends BaseDashboard
 {
     public function getWidgets(): array
     {
-        // Role-specific widgets already render in the header. Auto-discovery
-        // here mounted them a second time, duplicating queries and polling.
+                                                                             
+                                                                            
         return [AccountWidget::class];
     }
 
     protected function getHeaderWidgets(): array
     {
         return [
-            // Admin
+                    
             PropertyStatsWidget::class,
 
-            // Promotor
+                       
             PromotorEarningsStatsWidget::class,
             PromotorTasksStatsWidget::class,
             PromotorMyPropertiesTableWidget::class,
 
-            // Social Media Manager
+                                   
             SmmPostingStatsWidget::class,
             SmmPipelineStatsWidget::class,
             SmmRecentPostsTableWidget::class,
 
-            // Property Lister
+                              
             PropertyListerInventoryStatsWidget::class,
             PropertyListerAuctionPipelineStatsWidget::class,
             PropertyListerActiveAuctionDealsTableWidget::class,

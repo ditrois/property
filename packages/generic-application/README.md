@@ -18,3 +18,14 @@ account manifests, active ledgers, private media or production configuration her
 Dependencies are installed separately. Application execution must use the
 provided isolated bootstrap and synthetic state, never a normal production server
 or a live credential. There is intentionally no production web entry point.
+
+## Neutral runtime boundary
+
+The canonical UI/command source uses typed private-adapter hooks and neutral
+policy lookups. Operator selectors, record lookup values, adapter bindings,
+backend implementations and operational schedule configuration are not included.
+`build/fixtures/runtime-policy.json` is generated synthetic test data only.
+Missing private configuration fails closed. Hosted CI tests the public slice
+and boundary regressions, not positive private operating flows or live posting.
+The separate combined-application local suite/restore is not hosted public CI.
+No deploy/merge/activation is authorized by this module.

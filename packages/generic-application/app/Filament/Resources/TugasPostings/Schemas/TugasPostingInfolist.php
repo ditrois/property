@@ -10,7 +10,7 @@ class TugasPostingInfolist
     {
         return $schema
             ->components([
-                //
+                  
             ]);
     }
 }

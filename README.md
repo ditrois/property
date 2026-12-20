@@ -3,39 +3,46 @@
 The generic code in this public repository is MIT licensed. Dependency and
 asset licenses remain separate; see `THIRD_PARTY_NOTICES.md` in the generic module.
 This is **not** the complete operating Property website or a production release.
-Private policies, account routing, operating ledgers, templates, credentials,
-original media, and the original private history are not included.
+Private policies, account routing, operating ledgers, credentials, original media,
+backend implementations and the original private history are not included.
 
 ## Two independent checks
 
-- The existing root catalogue preview remains a read-only synthetic application.
+- The root catalogue preview remains a read-only synthetic application.
   Its existing hosted CI and offline list/detail checks remain intact.
-- `packages/generic-application` contains the reviewed generic application slice:
-  resource forms, six generic staff pages, synthetic scheduler/Buffer adapters,
-  local media and signed-preview checks. Its own hosted CI installs public
-  locked dependencies, builds assets, then blocks network access for application
-  execution. No real issues, social posts, or provider requests are sent.
+- `packages/generic-application` contains reviewed generic UI and command source,
+  resource forms, six registered generic staff pages, synthetic scheduler/Buffer
+  adapters, local media and signed-preview checks. Its hosted CI installs locked
+  public dependencies, builds assets, then blocks networking for execution.
+- The canonical source also includes neutral hooks for operational pages and
+  commands. Their private backends, actual selector values, record lookup values
+  and operational schedule configuration are deliberately absent. Positive private
+  operating flows are not registered or claimed as hosted public coverage.
 
-The synthetic adapters deliberately do not implement private operating policy.
-Passing this public job is **not** evidence that the complete private application
-was built or that live weekly/monthly schedules and third-party delivery work.
-Four operational pages and six operating command branches remain private.
+The synthetic adapters do not implement private operating policy. Passing public
+CI does **not** prove that the complete private application was built or that
+live schedules and third-party delivery work. Combined-application local tests
+and restore results are separate from hosted public CI.
+
+## Runtime/configuration boundary
+
+Profile selectors and property lookups are neutral typed policy keys, not real
+operator defaults. `build/fixtures/runtime-policy.json` contains generated
+synthetic values only. Missing private settings fail closed. Synthetic hooks
+retain original container-binding identity and cannot silently select a backend.
 
 ## CI boundary
 
-The existing private-build boundary workflow is unchanged. The private job must
-remain skipped on a public PR; the public isolation assertion checks that result.
-The new generic job uses only a GitHub-hosted runner with read-only contents,
-no inherited secrets, OIDC, deployment environment, self-hosted access or uploads.
+The private-build boundary workflow is unchanged. Its private job remains skipped
+on public PRs, and the isolation assertion checks that result. Public jobs use
+GitHub-hosted runners with read-only contents, no inherited secrets, OIDC,
+deployment environment, self-hosted access or artifact uploads.
 No deployment or production activation is authorized by these changes.
 
-## Local dependency retrieval versus execution
+## Dependency retrieval versus execution
 
-Root preview: install its locked dependencies without plugins/scripts, then use
-the existing `scripts/source-preview-smoke-linux.sh` or macOS equivalent.
-
-Generic slice: install Composer/npm dependencies within `packages/generic-application`
-with plugins/scripts disabled. `build/build-assets.mjs` writes only to a supplied
-empty generated-assets directory; `build/ci-linux.sh` executes the checks on Linux
-with network isolation and a read-only module. Runtime data is synthetic SQLite,
-temporary local storage, and fake integration transports only.
+Install locked Composer/npm dependencies without plugins or package scripts.
+The generic module's asset builder writes only to a supplied empty directory;
+`build/ci-linux.sh` runs on Linux with networking isolated and source read-only.
+State is synthetic in-memory SQLite, temporary local storage and fake transports.
+No real issues, social posts or provider requests are sent by these checks.

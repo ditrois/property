@@ -106,9 +106,9 @@ class KasTable
 
                 Filter::make('transaction_date')
                     ->form([
-                        // Wrap the two pickers in a Grid so they render
-                        // side-by-side instead of stacking. Default filter
-                        // form layout is single-column.
+                                                                        
+                                                                           
+                                                        
                         Grid::make(2)
                             ->schema([
                                 DatePicker::make('from')

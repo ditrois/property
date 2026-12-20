@@ -6,7 +6,7 @@ use App\Models\BufferAccount;
 use App\Models\ReadyVideoCampaign;
 use App\Models\ReadyVideoDelivery;
 use App\Services\BufferRateLimit;
-use App\BuildSafe\FixtureBufferTransport as BufferService;
+use App\Services\BufferService;
 use App\Services\ReadyVideos\VideoCampaigns;
 use Illuminate\Console\Command;
 

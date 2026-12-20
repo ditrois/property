@@ -24,8 +24,8 @@ class InventoryStatsWidget extends BaseWidget
             ->whereBetween('tanggal_lelang', [now(), now()->addDays(7)])
             ->count();
 
-        // Lots without a date can't be surfaced as upcoming, so they need their
-        // own stat — otherwise an incompletely entered lot is invisible here.
+                                                                                
+                                                                              
         $undated = Auction::where('status', Auction::STATUS_ACTIVE)
             ->whereNull('tanggal_lelang')
             ->count();

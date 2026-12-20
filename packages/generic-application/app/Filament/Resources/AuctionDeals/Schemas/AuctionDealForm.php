@@ -37,9 +37,9 @@ class AuctionDealForm
                                 if (! $auction) {
                                     return;
                                 }
-                                // Only a starting point. The ceiling is whatever
-                                // the buyer agrees to, so it is offered at the
-                                // limit price and expected to be edited upward.
+                                                                                 
+                                                                               
+                                                                                
                                 $set('max_bid_amount', (int) $auction->harga_limit);
                             }),
 

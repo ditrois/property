@@ -109,9 +109,9 @@ class MonthlyIncome extends Page implements HasForms
             ->whereMonth('transaction_date', $this->selectedMonth)
             ->sum('amount');
 
-        // Only agent/promotor shares tied to a transaction reduce Ditrois'
-        // commission. Team-owner distributions also use profit_sharing, but
-        // have no transaction_id and must never reduce a future bonus again.
+                                                                           
+                                                                            
+                                                                             
         $this->monthlyExpense = Kas::query()
             ->where('type', Kas::TYPE_EXPENSE)
             ->where('category', Kas::CATEGORY_PROFIT_SHARING)
@@ -151,7 +151,7 @@ class MonthlyIncome extends Page implements HasForms
 
     protected function processProfitSharing(): void
     {
-        // Derive recipients and amounts on the server, not from hydrated UI state.
+                                                                                   
         $this->calculateIncome();
         $month = $this->selectedMonth;
         $year = $this->selectedYear;
@@ -176,7 +176,7 @@ class MonthlyIncome extends Page implements HasForms
             ->body("Bagi hasil untuk {$monthName} {$year} telah ditambahkan ke kas.")
             ->send();
 
-        // Recalculate to update the display
+                                            
         $this->calculateIncome();
     }
 

@@ -39,7 +39,7 @@ class AudioForm
                         ->directory('audio')
                         ->visibility('public')
                         ->acceptedFileTypes(['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav'])
-                        ->maxSize(20 * 1024) // 20 MB
+                        ->maxSize(20 * 1024)         
                         ->helperText('MP3 atau WAV, max 20 MB.')
                         ->columnSpanFull(),
 

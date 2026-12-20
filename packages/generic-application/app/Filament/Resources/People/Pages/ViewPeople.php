@@ -21,9 +21,9 @@ class ViewPeople extends ViewRecord
                 ->icon('heroicon-o-chat-bubble-left-right')
                 ->color('success')
                 ->url(function () {
-                    // Remove all non-numeric characters
+                                                        
                     $number = preg_replace('/[^0-9]/', '', $this->record->whatsapp_number);
-                    // Remove leading zeros
+                                           
                     $number = ltrim($number, '0');
                     return 'https://wa.me/' . $number;
                 })

@@ -52,11 +52,11 @@ class AuctionResource extends Resource
         return self::canAccess();
     }
 
-    /**
-     * Open now that lots are entered by hand. Matches canEdit rather than
-     * canAccess: a Property Lister can read the inventory but only an Admin
-     * changes it, which is how this resource already worked.
-     */
+       
+                                                                          
+                                                                            
+                                                             
+       
     public static function canCreate(): bool
     {
         return auth()->user()?->role === 'Admin';

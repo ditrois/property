@@ -14,14 +14,14 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
-/**
- * Full lot entry. Every field is typed in by hand now that nothing arrives from
- * lelang.go.id, so this covers the whole `Auction` fillable set rather than the
- * two override fields it held while the sync owned the data.
- *
- * Grouped the same way PropertyForm is, so the two listing types feel alike to
- * whoever is entering them.
- */
+   
+                                                                                
+                                                                                
+                                                             
+  
+                                                                               
+                            
+   
 class AuctionForm
 {
     public static function configure(Schema $schema): Schema
@@ -100,11 +100,11 @@ class AuctionForm
                             ->prefix('Rp')
                             ->helperText('Internal — tidak pernah ikut dipublikasikan.'),
 
-                        // Seconds are shown, unlike everywhere else, because upstream
-                        // sends them: hiding them made every save truncate the stored
-                        // value to :00, which counts as an upstream-owned change and so
-                        // detached the lot from the sync (see EditAuction). A tidier
-                        // picker is not worth a lot that stops receiving its deadline.
+                                                                                      
+                                                                                      
+                                                                                        
+                                                                                     
+                                                                                       
                         DateTimePicker::make('tanggal_lelang')
                             ->label('Tanggal Lelang')
                             ->helperText('Lot tanpa tanggal tidak muncul di daftar "Akan Datang".'),
@@ -178,17 +178,17 @@ class AuctionForm
                             ->disk(media_disk_name())
                             ->visibility('public')
                             ->directory('auction/photos')
-                            // This column holds absolute mirrored URLs, not disk keys:
-                            // LelangPhotoMirror returns $disk->url($key). Filament's
-                            // hydration drops every state entry it cannot find as a key
-                            // on the disk, so with this check left on, opening a synced
-                            // lot and pressing Save emptied the column outright — and a
-                            // lot with no photos silently leaves both the posting
-                            // rotation (AuctionSelector requires them) and the public
-                            // list. Keeping a stale key is the lesser evil by far.
+                                                                                       
+                                                                                     
+                                                                                        
+                                                                                        
+                                                                                        
+                                                                                  
+                                                                                      
+                                                                                   
                             ->fetchFileInformation(false)
-                            // And the previews, which the disk cannot resolve for a
-                            // value that is already a URL.
+                                                                                    
+                                                           
                             ->getUploadedFileUsing(function (FileUpload $component, string $file, string|array|null $storedFileNames): ?array {
                                 if (! str_contains($file, '://') && ! str_starts_with($file, '/')) {
                                     return $component->getUploadedFile($file, $storedFileNames);

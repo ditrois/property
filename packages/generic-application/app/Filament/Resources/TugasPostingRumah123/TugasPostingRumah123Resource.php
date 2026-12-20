@@ -10,11 +10,11 @@ use Filament\Resources\Resource;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
-/**
- * Admin-only worklist of Published properties not yet posted to rumah123.com.
- * Each row carries a "Posted" button that stamps posted_on_rumah123_at, which
- * removes it from this list and excludes it from future exports.
- */
+   
+                                                                              
+                                                                              
+                                                                 
+   
 class TugasPostingRumah123Resource extends Resource
 {
     protected static ?string $model = Property::class;

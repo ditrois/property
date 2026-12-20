@@ -69,14 +69,14 @@ class TugasPostingResource extends Resource
                 $q->where('created_by', $userId);
             }]);
 
-            // Priority FIRST, then "not posted yet by me", then cheapest first.
+                                                                                
             static::applyPriorityOrder($query);
             $query->orderByRaw('CASE WHEN user_post_count = 0 THEN 0 ELSE 1 END')
                 ->orderBy('harga_global', 'asc');
         } else {
-            // Admin with no specific user context (e.g. the "Semua" tab):
-            // surface properties no one has posted this week, leaving the
-            // priority-aware quota filter to the per-manager tabs.
+                                                                          
+                                                                          
+                                                                   
             $query->whereDoesntHave('socialMediaPosts', function ($q) {
                 $q->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()]);
             });
@@ -91,12 +91,12 @@ class TugasPostingResource extends Resource
         return $query;
     }
 
-    /**
-     * Stable, business-defined priority order: High → Paid Endorse →
-     * Medium → Low → (no priority set). Plain alphabetical sort would put
-     * Low before Medium and Paid Endorse last, which isn't what listers
-     * want when scanning the queue.
-     */
+       
+                                                                     
+                                                                          
+                                                                        
+                                    
+       
     protected static function applyPriorityOrder(Builder $query): void
     {
         $query->orderByRaw(
@@ -110,12 +110,12 @@ class TugasPostingResource extends Resource
         );
     }
 
-    /**
-     * Whose queue are we showing?
-     *  - Social Media Manager / Promotor / Property Lister: themselves.
-     *  - Admin: the user pinned by the active tab (user_<id>); null on the
-     *    "Semua" tab.
-     */
+       
+                                  
+                                                                        
+                                                                           
+                      
+       
     public static function getQueueUserId(): ?int
     {
         $user = auth()->user();
@@ -136,14 +136,14 @@ class TugasPostingResource extends Resource
         return null;
     }
 
-    /**
-     * Hide a property from the queue when the given user has already met
-     * its priority cadence.
-     *   - High Priority: 3 posts/week, max 1 per day
-     *   - Medium Priority + Paid Endorse: 1 post/week
-     *   - Low Priority: 1 post/month
-     *   - No priority set: 1 post/week (legacy default)
-     */
+       
+                                                                         
+                            
+                                                     
+                                                      
+                                     
+                                                        
+       
     protected static function applyPriorityQuotaFilter(Builder $query, int $userId): void
     {
         $startOfWeek = now()->startOfWeek();

@@ -18,8 +18,8 @@ class CreateProperty extends CreateRecord
 
         $data = PropertyPrimaryImage::applySelection($data);
 
-        // New listings from non-admin users always start as Draft and must
-        // be verified by an Admin before going live.
+                                                                           
+                                                     
         if (auth()->user()?->role !== 'Admin') {
             $data['status'] = 'Draft';
             $data['verified_at'] = null;

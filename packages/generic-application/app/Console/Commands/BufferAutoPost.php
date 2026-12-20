@@ -9,16 +9,16 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-/**
- * Fires every 5 minutes in the WITA posting window. Claims any unclaimed
- * slots whose scheduled_at is within the last 5 minutes and dispatches a
- * PostPropertyToBuffer job for each.
- * Older, never-started slots are held for review, never replayed. This
- * records a missed claim window, not a claim that the scheduler was down.
- *
- * Claim is atomic via `update().. where claimed_at is null` so two
- * concurrent ticks can't double-dispatch the same slot.
- */
+   
+                                                                         
+                                                                         
+                                     
+                                                                       
+                                                                          
+  
+                                                                   
+                                                        
+   
 class BufferAutoPost extends Command
 {
     protected $signature = 'buffer:auto-post';
@@ -44,15 +44,15 @@ class BufferAutoPost extends Command
                 ->update(['claimed_at' => now()]);
 
             if (! $claimed) {
-                continue; // another tick beat us
+                continue;                        
             }
 
             PostPropertyToBuffer::dispatch($slotId);
             $dispatched++;
         }
 
-        // Dispatch timely work before scanning historical misses, so a large
-        // retained backlog cannot delay today's eligible slots.
+                                                                             
+                                                                
         $held = $this->holdMissedSlots($since);
         $this->info("buffer:auto-post: dispatched {$dispatched} job(s).");
         $this->info("buffer:auto-post: held {$held} missed slot(s); no historical replay.");
@@ -95,8 +95,8 @@ class BufferAutoPost extends Command
                                 .'Terdeteksi '.now()->toIso8601String(),
                         ]);
 
-                        // Leave claimed_at/start/attempt/result fields untouched: no
-                        // worker or Buffer request ran for this observation.
+                                                                                     
+                                                                             
                         return 1;
                     });
                 }

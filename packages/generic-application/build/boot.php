@@ -27,6 +27,7 @@ return static function (string $scratch, string $public): Application {
         throw new RuntimeException('This application assembly is for isolated CLI checks only.');
     }
     $root = dirname(__DIR__);
+    $fixtureHooks = require __DIR__.'/fixture-private-hooks.php';
     foreach (['bootstrap/cache', 'config', 'storage/views', 'storage/media', 'storage/framework/cache'] as $path) {
         if (! mkdir($scratch.'/'.$path, 0700, true)) {
             throw new RuntimeException('Unable to prepare isolated application paths.');
@@ -82,6 +83,7 @@ return static function (string $scratch, string $public): Application {
                 fwrite(STDERR, get_class($error).' at '.basename($error->getFile()).':'.$error->getLine().PHP_EOL);
             });
         })->create();
+    foreach ($fixtureHooks as $target => $fixture) $app->alias($fixture, $target);
     $app->useAppPath($root.'/app');
     $app->usePublicPath($public);
     $app->useEnvironmentPath($scratch);
@@ -90,6 +92,7 @@ return static function (string $scratch, string $public): Application {
     $app->afterBootstrapping(LoadConfiguration::class, static function (Application $app) use ($root, $scratch): void {
         $app->detectEnvironment(static fn (): string => 'testing');
         $app['config']->set([
+            'runtime_private' => json_decode(file_get_contents($root.'/build/fixtures/runtime-policy.json'), true, flags: JSON_THROW_ON_ERROR),
             'app.env' => 'testing', 'app.debug' => false, 'app.url' => 'http://localhost',
             'app.key' => 'base64:'.base64_encode(random_bytes(32)),
             'auth.providers.users.model' => User::class, 'session.driver' => 'array', 'cache.default' => 'array',

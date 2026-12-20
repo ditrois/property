@@ -7,14 +7,14 @@ use App\Services\Rumahpost\RumahpostConfig;
 use App\Services\Rumahpost\RumahpostSyncDispatcher;
 use Illuminate\Console\Command;
 
-/**
- * The daily full sync.
- *
- * Change-triggered partial syncs cover the normal case; this is what repairs
- * drift when one of them was lost — a queue failure, a change made while a
- * connection was down, a property deleted outside the app. It bounds how long
- * the two sides can disagree to one day.
- */
+   
+                       
+  
+                                                                             
+                                                                           
+                                                                              
+                                         
+   
 class RumahpostSyncDaily extends Command
 {
     protected $signature = 'rumahpost:sync-daily';

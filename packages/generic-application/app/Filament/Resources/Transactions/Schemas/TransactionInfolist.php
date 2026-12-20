@@ -13,7 +13,7 @@ class TransactionInfolist
     {
         return $schema
             ->components([
-                // Transaction Details Section
+                                              
                 Section::make('Transaction Details')
                     ->schema([
                         TextEntry::make('buyer.name')
@@ -54,7 +54,7 @@ class TransactionInfolist
                     ])
                     ->columns(2),
                     
-                // Commission Payments Section
+                                              
                 Section::make('Commission Payments')
                     ->schema([
                         ViewEntry::make('commission_payments')
@@ -64,7 +64,7 @@ class TransactionInfolist
                             ]),
                     ]),
                     
-                // Additional Information Section
+                                                 
                 Section::make('Additional Information')
                     ->schema([
                         TextEntry::make('created_at')

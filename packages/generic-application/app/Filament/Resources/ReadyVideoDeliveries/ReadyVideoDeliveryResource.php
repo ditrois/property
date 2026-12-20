@@ -4,7 +4,7 @@ namespace App\Filament\Resources\ReadyVideoDeliveries;
 
 use App\Filament\Resources\ReadyVideoDeliveries\Pages\ListReadyVideoDeliveries;
 use App\Models\ReadyVideoDelivery;
-use App\BuildSafe\FixtureBufferTransport as BufferService;
+use App\Services\BufferService;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -68,7 +68,7 @@ class ReadyVideoDeliveryResource extends Resource
             TextColumn::make('campaign.title')->label('Kampanye')->searchable(), TextColumn::make('account.name')->label('Akun'),
             TextColumn::make('channel_service')->label('Platform'), TextColumn::make('channel_id')->label('Channel ID'),
             TextColumn::make('due_at')->label('Target (WITA)')->dateTime()->sortable(), TextColumn::make('status')->badge(),
-            TextColumn::make('buffer_post_id')->label('ID Buffer')->url(fn ($record) => $record->buffer_post_id ? 'https://buffer.fixture.invalid/posts/'.rawurlencode($record->buffer_post_id) : null)->openUrlInNewTab(),
+            TextColumn::make('buffer_post_id')->label('ID Buffer')->url(fn ($record) => $record->buffer_post_id ? 'https://publish.buffer.com/posts/'.rawurlencode($record->buffer_post_id) : null)->openUrlInNewTab(),
             TextColumn::make('published_at')->label('Tayang')->dateTime(), TextColumn::make('external_url')->label('Link tayang')->url(fn ($state) => $state)->openUrlInNewTab()->limit(30),
             TextColumn::make('reason')->label('Alasan')->wrap()->limit(160),
         ])->filters([SelectFilter::make('status')->options(array_combine(['scheduled', 'processing', 'submitting', 'accepted', 'published', 'held', 'uncertain', 'missed', 'canceled'], ['Terjadwal', 'Memeriksa', 'Mengirim', 'Diterima Buffer', 'Tayang', 'Ditahan', 'Belum pasti', 'Terlewat', 'Dibatalkan']))])

@@ -1,0 +1,5 @@
+{
+  "App\\Services\\BufferService": "App\\BuildSafe\\FixtureBufferTransport",
+  "App\\Services\\Lelang\\LelangCaptionBuilder": "App\\Support\\AuctionCataloguePresentation",
+  "App\\Services\\OtherProducts\\OtherProductContentBuilder": "App\\BuildSafe\\FixtureProductLabels"
+}

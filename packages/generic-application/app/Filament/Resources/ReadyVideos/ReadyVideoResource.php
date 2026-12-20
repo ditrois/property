@@ -60,7 +60,7 @@ class ReadyVideoResource extends Resource
 
     public static function getEditAuthorizationResponse(Model $record): Response
     {
-        // Filament's table actions and edit page must use the same restriction.
+                                                                                
         if (! static::canAccess() || (int) ($record->campaigns_count ?? $record->campaigns()->count()) > 0) {
             return Response::deny();
         }
@@ -95,7 +95,7 @@ class ReadyVideoResource extends Resource
     {
         return $schema->components([
             TextInput::make('title')->label('Judul internal')->required()->maxLength(255),
-            // Stored-file widgets must use temporary URLs, including on private R2 buckets.
+                                                                                            
             FileUpload::make('storage_key')->label('Video final MP4')->disk(media_disk_name())->directory('ready-videos/originals')
                 ->visibility('private')->acceptedFileTypes(['video/mp4'])->maxSize(102400)->required()
                 ->helperText('Maksimal 100 MB, MP4 H.264/AAC, maksimal 15 menit. Upload langsung ke S3. Tidak dirender ulang. Batas channel bisa lebih kecil.'),

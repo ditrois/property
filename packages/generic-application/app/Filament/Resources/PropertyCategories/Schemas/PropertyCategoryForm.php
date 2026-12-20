@@ -31,17 +31,17 @@ class PropertyCategoryForm
                     ->directory('property/category')
                     ->image()
                     ->visibility('public')
-                    ->maxSize(10240), // 2MB max for images
+                    ->maxSize(10240),                      
                 Select::make('parent_id')
                     ->label('Parent Category')
                     ->options(function ($record) {
                         $excludeIds = [];
                         
-                        // If editing, exclude current record and its descendants
+                                                                                 
                         if ($record) {
                             $excludeIds[] = $record->id;
                             
-                            // Get all descendant IDs recursively
+                                                                 
                             $getDescendants = function ($category) use (&$getDescendants, &$excludeIds) {
                                 foreach ($category->children as $child) {
                                     $excludeIds[] = $child->id;
@@ -57,7 +57,7 @@ class PropertyCategoryForm
                                 $hierarchy = [];
                                 $current = $category;
                                 
-                                // Build hierarchy from current to root
+                                                                       
                                 while ($current) {
                                     array_unshift($hierarchy, $current->name);
                                     $current = $current->parent;

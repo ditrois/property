@@ -59,17 +59,17 @@ class PeopleTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                // SelectFilter::make('category')
-                //     ->label('Kategori')
-                //     ->options([
-                //         'Buyer' => 'Buyer',
-                //         'Broker' => 'Broker',
-                //         'Developer' => 'Developer',
-                //         'Bank' => 'Bank',
-                //         'Owner' => 'Owner',
-                //     ])
-                //     ->searchable()
-                //     ->preload(),
+                                                 
+                                          
+                                  
+                                              
+                                                
+                                                      
+                                            
+                                              
+                         
+                                     
+                                   
                 TrashedFilter::make(),
             ])
             ->recordActions([

@@ -64,7 +64,7 @@ class KasResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+              
         ];
     }
 
@@ -73,7 +73,7 @@ class KasResource extends Resource
         return [
             'index' => ListKas::route('/'),
             'create' => CreateKas::route('/create'),
-            // Static report paths must precede the generic record binding.
+                                                                           
             'monthly-income' => MonthlyIncome::route('/monthly-income'),
             'view' => ViewKas::route('/{record}'),
             'edit' => EditKas::route('/{record}/edit'),

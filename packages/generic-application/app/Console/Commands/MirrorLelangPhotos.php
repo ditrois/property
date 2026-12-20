@@ -8,21 +8,21 @@ use App\Services\LelangPhotoMirror;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 
-/**
- * Copies hotlinked lelang.go.id photos onto S3 and rewrites the stored URLs.
- *
- * Why this exists: lelang.go.id blocks the Laravel Cloud egress, so a photo
- * still pointing at file.lelang.go.id cannot be read from production at all.
- * The Buffer reel builder downloads the bytes, so every attempt on a hotlinked
- * lot dies with a cURL 28 timeout — the lot is effectively unpostable.
- *
- * `lelang:fetch-and-push` mirrors as it goes, so new lots arrive already on S3.
- * This command is for the ones stored before mirroring was switched on.
- *
- * MUST run from a machine that can reach file.lelang.go.id — the same
- * Indonesian-egress machine that runs the fetcher. On Laravel Cloud every
- * download times out and nothing is written.
- */
+   
+                                                                             
+  
+                                                                            
+                                                                             
+                                                                               
+                                                                       
+  
+                                                                                
+                                                                        
+  
+                                                                      
+                                                                          
+                                             
+   
 class MirrorLelangPhotos extends Command
 {
     protected $signature = 'lelang:mirror-photos
@@ -43,8 +43,8 @@ class MirrorLelangPhotos extends Command
             return self::FAILURE;
         }
 
-        // Rows with photos to rewrite, and rows whose photos were left out because
-        // they could not be mirrored — those are recoverable only from the payload.
+                                                                                   
+                                                                                    
         $query = Auction::query()
             ->where(fn ($q) => $q
                 ->where(fn ($inner) => $inner->whereNotNull('photos')->where('photos', '!=', '[]'))
@@ -71,9 +71,9 @@ class MirrorLelangPhotos extends Command
                 fn ($photo) => is_string($photo) && trim($photo) !== '',
             ));
 
-            // Anything upstream lists that is not already held. Recovers photos the
-            // sync dropped rather than store as a hotlink; nothing is re-downloaded,
-            // because a stored mirror already ends with the key it would use.
+                                                                                    
+                                                                                     
+                                                                              
             foreach ($mapper->photoUrlsFromPayload($auction->source_payload) as $fromPayload) {
                 $key = $mirror->keyForUrl($fromPayload);
                 $held = $key !== null && array_filter(
@@ -108,11 +108,11 @@ class MirrorLelangPhotos extends Command
                 $s3Url = $mirror->mirror($photo);
 
                 if ($s3Url === null) {
-                    // Dropped, not kept. A hotlink production cannot fetch is worse
-                    // than no photo: it produces a lot that looks postable and then
-                    // fails at video generation. Left out, the lot is simply
-                    // ineligible until a later run mirrors it — and the payload keeps
-                    // the URL so a later run still can.
+                                                                                    
+                                                                                    
+                                                                             
+                                                                                      
+                                                        
                     $failed++;
                     $changed = $changed || $this->isUpstream($photo);
 
@@ -158,9 +158,9 @@ class MirrorLelangPhotos extends Command
         return self::SUCCESS;
     }
 
-    /**
-     * A photo still pointing at lelang.go.id rather than our own storage.
-     */
+       
+                                                                          
+       
     private function isUpstream(string $photo): bool
     {
         return str_contains($photo, 'lelang.go.id');
