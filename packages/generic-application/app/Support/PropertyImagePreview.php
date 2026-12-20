@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
-/** Disposable display copies only; never overwrite, delete or crop source media. */
+                                                                                    
 class PropertyImagePreview
 {
     public const WIDTHS = [480, 640, 800, 1200, 1600];
@@ -47,7 +47,7 @@ class PropertyImagePreview
             return null;
         }
 
-        // Concurrent cold requests must not decode the same large photo twice.
+                                                                               
         $lock = Cache::lock('property-preview:'.hash('sha256', $key), 60);
         if (! $lock->get()) {
             return null;
@@ -89,8 +89,8 @@ class PropertyImagePreview
             || $info[0] * $info[1] > 12_000_000) {
             return null;
         }
-        // GD native buffers can exceed PHP's reported usage. Leave headroom
-        // before decoding (including rotation and the encoded source bytes).
+                                                                            
+                                                                             
         $limit = ini_parse_quantity(ini_get('memory_limit'));
         if ($limit > 0 && memory_get_usage(true) + strlen($bytes) + $info[0] * $info[1] * 8 + 16_000_000 > $limit) {
             return null;
@@ -122,13 +122,13 @@ class PropertyImagePreview
             imagealphablending($small, false);
             imagesavealpha($small, true);
             imagecopyresampled($small, $source, 0, 0, 0, 0, imagesx($small), imagesy($small), $info[0], $info[1]);
-            // Rotate the small copy, not another full-size native buffer.
+                                                                          
             $degrees = match ($orientation) {
                 3 => 180, 5, 6, 7 => -90, 8 => 90, default => 0
             };
             if ($degrees !== 0) {
                 $rotated = imagerotate($small, $degrees, 0);
-                imagedestroy($small);
+                unset($small);
                 $small = $rotated;
             }
             if (in_array($orientation, [2, 5], true)) {
@@ -152,8 +152,7 @@ class PropertyImagePreview
                 fclose($output);
             }
         } finally {
-            imagedestroy($source);
-            imagedestroy($small);
+            unset($source, $small);
         }
     }
 }

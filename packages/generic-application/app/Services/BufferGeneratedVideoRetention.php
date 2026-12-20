@@ -2,8 +2,6 @@
 
 namespace App\Services;
 
-use App\BuildSafe\FixtureBufferTransport as BufferService;
-
 use App\Models\BufferAccount;
 use App\Models\BufferPost;
 use App\Support\MediaStorage;
@@ -15,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
-/** Delete disposable renders only after every known destination has finished. */
+                                                                                 
 class BufferGeneratedVideoRetention
 {
     public static function generatedKey(?string $reference): ?string
@@ -35,19 +33,19 @@ class BufferGeneratedVideoRetention
         return 'buffer-video-retention:'.hash('sha256', $key);
     }
 
-    /**
-     * Journal BEFORE the HTTP write, including manual test posts whose UI later
-     * clears its video reference. A timeout/worker kill leaves an explicit hold.
-     *
-     * @return array<int, int>
-     */
+       
+                                                                                
+                                                                                 
+      
+                              
+       
     public function begin(BufferAccount $account, array $posts): array
     {
         $receipts = [];
         foreach (array_values($posts) as $index => $post) {
             $key = self::generatedKey($post['videoUrl'] ?? null);
             if ($key === null) {
-                continue; // Original uploads, ready-video library and external URLs.
+                continue;                                                            
             }
             $receipts[$index] = Cache::lock(self::lockName($key), 120)->block(5, function () use ($account, $post, $key) {
                 if (DB::table('buffer_generated_videos')->where('disk', media_disk_name())->where('video_key', $key)->whereNotNull('deleted_at')->exists()) {
@@ -80,7 +78,7 @@ class BufferGeneratedVideoRetention
                     'confirmed_rejected_at' => now(), 'updated_at' => now(),
                 ]);
             }
-            // A missing ID alone is not evidence of failure. Keep it held.
+                                                                           
         }
     }
 
@@ -98,11 +96,11 @@ class BufferGeneratedVideoRetention
         $submissionGroups = $submissions->groupBy('video_key');
         $stats['legacy_review'] = $renders->filter(fn ($row, $key) => $row->origin === 'legacy'
             && $postGroups->get($key, collect())->isEmpty() && $submissionGroups->get($key, collect())->isEmpty())->count();
-        // Legacy files without delivery evidence need review, not an API poll.
-        // Do not let that permanent backlog consume the bounded cleanup slots.
+                                                                               
+                                                                               
         $ownedKeys = $renders->filter(fn ($row) => $row->origin === 'generated')->keys();
         $keys = $postGroups->keys()->merge($submissionGroups->keys())->merge($ownedKeys)->filter()->unique()->sort()->values();
-        // Round-robin: an unresolved early file must not starve newer renders.
+                                                                               
         $cursor = (string) Cache::get('buffer-video-retention:cursor', '');
         $selected = $keys->filter(fn ($key) => strcmp($key, $cursor) > 0)->take($limit);
         if ($selected->isEmpty()) {
@@ -135,8 +133,8 @@ class BufferGeneratedVideoRetention
             }
             try {
                 $deleted = Cache::lock(self::lockName($key), 120)->get(function () use ($key, $postGroups, $submissionGroups, $proof, $disk, $dryRun, $finished, $render) {
-                    // Re-read under the same lock as submission journaling. A new
-                    // attempt or a changed reference invalidates the proof.
+                                                                                  
+                                                                            
                     $freshPosts = BufferPost::whereNotNull('video_s3_key')->get()
                         ->filter(fn ($post) => self::generatedKey($post->video_s3_key) === $key);
                     $freshSubmissions = DB::table('buffer_video_submissions')->where('video_key', $key)->whereNull('deleted_at')->get();
@@ -152,7 +150,7 @@ class BufferGeneratedVideoRetention
                     if (! $disk->delete($key)) {
                         throw new \RuntimeException('Storage did not confirm render deletion.');
                     }
-                    // Keep publication/post history; release only the temporary key.
+                                                                                     
                     foreach ($freshPosts as $post) {
                         BufferPost::whereKey($post->id)->where('video_s3_key', $post->video_s3_key)->update(['video_s3_key' => null]);
                     }
@@ -192,7 +190,7 @@ class BufferGeneratedVideoRetention
         ], JSON_THROW_ON_ERROR));
     }
 
-    /** null means some destination/attempt is unknown or can still be retried. */
+                                                                                  
     private function references(Collection $posts, Collection $submissions): ?array
     {
         $refs = [];
@@ -206,7 +204,7 @@ class BufferGeneratedVideoRetention
             }
             foreach ($post->channel_results as $r) {
                 if (! is_array($r) || blank($r['postId'] ?? null) || blank($r['channelId'] ?? null) || filled($r['error'] ?? null)) {
-                    return null; // Includes partial failures and missing destination IDs.
+                    return null;                                                          
                 }
                 $id = $post->buffer_account_id.':'.$r['postId'];
                 if (isset($refs[$id]) && $refs[$id]['channel'] !== (string) $r['channelId']) {
@@ -223,7 +221,7 @@ class BufferGeneratedVideoRetention
                 continue;
             }
             if (blank($s->buffer_post_id) || $s->outcome_uncertain) {
-                return null; // Persisted before an unanswered write; never infer failure.
+                return null;                                                              
             }
             $id = $s->buffer_account_id.':'.$s->buffer_post_id;
             if (isset($refs[$id]) && $refs[$id]['channel'] !== $s->channel_id) {
@@ -255,7 +253,7 @@ class BufferGeneratedVideoRetention
                         }
                         break;
                     } catch (Throwable $e) {
-                        // One missing historical ID must not block the other nine.
+                                                                                   
                         if (preg_match('/Post not found for id: ([A-Za-z0-9_-]+)/', $e->getMessage(), $match)
                             && in_array($match[1], $remaining, true)) {
                             $remaining = array_values(array_diff($remaining, [$match[1]]));
@@ -265,7 +263,7 @@ class BufferGeneratedVideoRetention
                         Log::warning('Buffer video publication lookup deferred', ['account_id' => $accountId, 'exception' => $e::class]);
                         $errors++;
 
-                        // Auth/quota/outage: keep these files and stop this account.
+                                                                                     
                         continue 3;
                     }
                 }
@@ -287,8 +285,8 @@ class BufferGeneratedVideoRetention
                 || ($post['channelId'] ?? null) !== $r['channel'] || ! in_array($post['status'] ?? null, ['sent', 'error'], true))) {
                 return null;
             }
-            // Owner-approved terminal failure policy: a later retry must render
-            // and upload again. Missing outcomes still never expire by age.
+                                                                                
+                                                                            
             $timestamp = $r['cancelled'] ?? (($post['status'] ?? null) === 'error' ? ($post['updatedAt'] ?? null) : ($post['sentAt'] ?? null));
             if (! is_string($timestamp)
                 || ! preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})\z/D', $timestamp)) {
@@ -310,7 +308,7 @@ class BufferGeneratedVideoRetention
 
     private function hasReusableReference(string $key): bool
     {
-        // A manually attached test or reusable library asset is not disposable.
+                                                                                
         foreach (BufferAccount::whereNotNull('test_video_s3_key')->pluck('test_video_s3_key') as $reference) {
             if (self::generatedKey($reference) === $key) {
                 return true;
@@ -321,11 +319,11 @@ class BufferGeneratedVideoRetention
                 return true;
             }
         }
-        // Include soft-deleted listings: original media retention is indefinite.
+                                                                                 
         $columns = ['photos', 'photo_shm', 'photo_denah', 'photo_zona', 'video'];
         $originals = DB::table('properties')->where(function ($query) use ($columns) {
             foreach ($columns as $column) {
-                // Match the literal directory word, including JSON-escaped '/'.
+                                                                                
                 $query->orWhere($column, 'like', '%buffer%');
             }
         })->get($columns);

@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\BuildSafe\FixturePostingFailureReporter as PostingFailureReporter;
+use App\Services\PostingFailureReporter;
 use Illuminate\Database\Eloquent\Casts\AsArrayObject;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,48 +22,48 @@ class BufferAccount extends Model
 
     public const TEST_STATUS_LOKER_SUBMITTED = 'loker_submitted';
 
-    /**
-     * Accounts with this name post from public/seratus_products.json (handmade
-     * wood-carving products) instead of from Property rows. See
-     * BufferPropertySelector / SeratusProductRepository for the two data paths.
-     */
+       
+                                                                               
+                                                                
+                                                                                
+       
     public const SERATUS_ART_NAME = 'Seratus Art';
 
-    /**
-     * "Produk Lain" kinds (issues #358 / #359). Stored in test_product_kind so
-     * the matching "Post ke Buffer" button knows what the ready test video is.
-     */
+       
+                                                                               
+                                                                               
+       
     public const PRODUCT_JASA_PENGUKURAN = 'jasa_pengukuran';
 
     public const PRODUCT_PATOK_BPN = 'patok_bpn';
 
     public const PRODUCT_JASA_KONTRAKTOR = 'jasa_kontraktor';
 
-    /**
-     * "Sosmed Kos" promo reels source their photos from operator-pasted JSON
-     * (the foto-kost-gianyar.json format) held in sosmed_kos_json, not from
-     * Property rows. One random kos (with its public image URLs) is picked per
-     * generated video. See OtherProductMediaResolver::sosmedKosSelection().
-     */
+       
+                                                                             
+                                                                            
+                                                                               
+                                                                            
+       
     public const PRODUCT_SOSMED_KOS = 'sosmed_kos';
 
-    /**
-     * "Jasa Drone" selects up to two portrait videos and five still images
-     * from public URLs in jasa_drone_json and renders a branded 60-second reel.
-     */
+       
+                                                                           
+                                                                                
+       
     public const PRODUCT_JASA_DRONE = 'jasa_drone';
 
-    /**
-     * "Master CPNS" publishes one untouched image selected from pasted JSON.
-     * No video rendering or overlay is involved.
-     */
+       
+                                                                             
+                                                 
+       
     public const PRODUCT_MASTER_CPNS = 'master_cpns';
 
-    /**
-     * Lelang lots. Shares the "other product" test plumbing so the account page
-     * gets the same generate/post buttons, but its caption and overlay come from
-     * the chosen auction rather than a fixed template.
-     */
+       
+                                                                                
+                                                                                 
+                                                       
+       
     public const PRODUCT_LELANG = 'lelang';
 
     public const PRODUCT_LOKER_GIANYAR = 'loker_gianyar';
@@ -140,13 +140,13 @@ class BufferAccount extends Model
         return $this->belongsTo(Property::class, 'test_property_id');
     }
 
-    /**
-     * The auction lot the test slot is holding.
-     *
-     * Recorded so an operator can test a specific lot, and so a successful test
-     * post can be written to buffer_posts — which is what stops the next
-     * auto-post from selecting the same lot again.
-     */
+       
+                                                
+      
+                                                                                
+                                                                         
+                                                   
+       
     public function testAuction(): BelongsTo
     {
         return $this->belongsTo(Auction::class, 'test_auction_id');
@@ -157,22 +157,22 @@ class BufferAccount extends Model
         return $query->where('is_active', true);
     }
 
-    /**
-     * Whether this account sources its posts from the Seratus Art product
-     * catalogue instead of from Property listings. Matched on the account name
-     * (case-insensitive, trimmed).
-     */
+       
+                                                                          
+                                                                               
+                                   
+       
     public function isSeratusArt(): bool
     {
         return mb_strtolower(trim((string) $this->name)) === mb_strtolower(self::SERATUS_ART_NAME);
     }
 
-    /**
-     * Return channel_ids as a plain array. The AsArrayObject cast wraps the
-     * value in an ArrayObject which is awkward to iterate.
-     *
-     * @return array<int, string>
-     */
+       
+                                                                            
+                                                           
+      
+                                 
+       
     public function getSelectedChannelIds(): array
     {
         $value = $this->channel_ids;
@@ -183,10 +183,10 @@ class BufferAccount extends Model
         return array_values(array_map('strval', $value->toArray()));
     }
 
-    /**
-     * Reset the bertahap test workflow back to idle and clear all related
-     * columns. Called after a successful Step 2 post and from manual reset.
-     */
+       
+                                                                          
+                                                                            
+       
     public function clearTestState(): void
     {
         $this->fill([
@@ -204,10 +204,10 @@ class BufferAccount extends Model
         ])->save();
     }
 
-    /**
-     * "Gagal menyiapkan media" was only ever visible to whoever happened to open
-     * the panel. Reported the same way a failed post is.
-     */
+       
+                                                                                 
+                                                         
+       
     protected static function booted(): void
     {
         static::saving(function (self $account): void {

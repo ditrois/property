@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\BuildSafe\FixtureLedgerState as RecurringIssueState;
+use App\Models\RecurringIssueState;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -22,8 +22,8 @@ class MarketplaceLedgerExportController extends Controller
             'ledger_key' => $state->key,
             'generated_at' => now()->toIso8601String(),
             'state_updated_at' => $state->updated_at?->toIso8601String(),
-            // Same encoding as the monitor's optimistic-lock version. No status
-            // or approval is inferred from the hash or an empty/missing field.
+                                                                                
+                                                                               
             'ledger_sha256' => hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR)),
             'payload' => $payload,
         ];

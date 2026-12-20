@@ -22,8 +22,8 @@ return static function (Closure $request, string $scratch): array {
         'X-GitHub-Repository' => 'fixture-owner/fixture-project',
         'X-GitHub-Run-ID' => '1',
     ];
-    $ciUrl = 'https://ci.fixture.invalid/repos/fixture-owner/fixture-project/actions/runs/1';
-    $photo = 'https://file.auction.fixture.invalid/lelang/item/fixture.png';
+    $ciUrl = 'https://api.github.com/repos/fixture-owner/fixture-project/actions/runs/1';
+    $photo = 'https://file.lelang.go.id/lelang/item/fixture.png';
     $mirrorUrl = 'https://stored.fixture.invalid/fixture-auctions/item/fixture.png';
     $upload = UploadedFile::fake()->image('fixture.png', 16, 16);
     $png = file_get_contents($upload->getRealPath());
@@ -43,7 +43,7 @@ return static function (Closure $request, string $scratch): array {
     app()->instance(CatalogueModelWrites::class, new FixtureAuctionWrites);
     config([
         'lelang' => [
-            'base_url' => 'https://auction.fixture.invalid', 'photo_base_url' => 'https://file.auction.fixture.invalid',
+            'base_url' => 'https://lelang.go.id', 'photo_base_url' => 'https://file.lelang.go.id',
             'mirror_photos_to_s3' => true, 'mirror_s3_disk' => 'fixture-auctions', 'mirror_s3_prefix' => 'fixture-auctions',
             'mirror_on_sync' => true,
         ],

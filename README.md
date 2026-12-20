@@ -4,7 +4,7 @@ The generic code in this public repository is MIT licensed. Dependency and
 asset licenses remain separate; see `THIRD_PARTY_NOTICES.md` in the generic module.
 This is **not** the complete operating Property website or a production release.
 Private policies, account routing, operating ledgers, credentials, original media,
-backend implementations and the original private history are not included.
+operator-specific backend implementations and the original private history are not included.
 
 ## Two independent checks
 
@@ -30,6 +30,16 @@ Profile selectors and property lookups are neutral typed policy keys, not real
 operator defaults. `build/fixtures/runtime-policy.json` contains generated
 synthetic values only. Missing private settings fail closed. Synthetic hooks
 retain original container-binding identity and cannot silently select a backend.
+
+## Shared implementation alignment
+
+The reviewed local composition no longer replaces the 28 aligned shared paths
+with operational copies. The common implementation and lock set are used by
+both profiles; test transports are selected only by the CLI fixture bootstrap.
+The operational Rumah123 issue runbook stays behind a typed contract in the
+private component. Trusted ingest repository/branch/workflow and actual profile,
+record, pool membership and schedule values are private configuration, not
+public defaults. Private positive flows still require their private component.
 
 ## CI boundary
 

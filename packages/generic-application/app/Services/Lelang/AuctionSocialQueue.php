@@ -4,7 +4,7 @@ namespace App\Services\Lelang;
 
 use App\Models\Auction;
 use App\Models\BufferPost;
-use App\BuildSafe\FixtureBufferTransport as BufferService;
+use App\Services\BufferService;
 use Illuminate\Support\Facades\Cache;
 
 class AuctionSocialQueue
@@ -21,7 +21,7 @@ class AuctionSocialQueue
     private function rememberRateLimit(\Throwable $exception): void
     {
         if (str_contains($exception->getMessage(), '429') || str_contains($exception->getMessage(), 'RATE_LIMIT_EXCEEDED')) {
-            // Shared across this verifier's accounts/workers; never change tokens or posting approval.
+                                                                                                       
             Cache::put(self::COOLDOWN_KEY, true, now()->addMinutes(16));
         }
     }
@@ -60,9 +60,9 @@ class AuctionSocialQueue
                                 $remote = $this->buffer->getPosts($account, $remaining);
                                 break;
                             } catch (\Throwable $exception) {
-                                // Buffer rejects the whole aliased query when one legacy ID
-                                // is missing. Remove only the explicitly named requested ID
-                                // and inspect the remaining posts; missing is not "deleted".
+                                                                                            
+                                                                                            
+                                                                                             
                                 if (preg_match('/Post not found for id: ([A-Za-z0-9_-]+)/', $exception->getMessage(), $matches)
                                     && in_array($matches[1], $remaining, true)) {
                                     $missing[] = $matches[1];
@@ -121,7 +121,7 @@ class AuctionSocialQueue
 
                             continue;
                         }
-                        // Never delete an already-published post as a side effect of a review.
+                                                                                               
                         if (! in_array($upstream['status'] ?? '', ['scheduled', 'draft', 'pending', 'notSent', 'queued'], true)) {
                             $result['approvalRemovalReviewRequiredAt'] = now()->toIso8601String();
                             $result['externalLink'] = $upstream['externalLink'] ?? null;

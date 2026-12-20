@@ -33,25 +33,32 @@ class EnsureLelangIngestToken
         ], 401);
     }
 
-    /**
-     * Allow the repository's dedicated staged-ingest workflow to use its
-     * short-lived GITHUB_TOKEN while that exact production run is active.
-     */
+       
+                                                                         
+                                                                          
+       
     private function isAuthorizedGitHubIngestRun(Request $request, string $provided): bool
     {
         $runId = (string) $request->header('X-GitHub-Run-ID', '');
         $repository = (string) $request->header('X-GitHub-Repository', '');
 
-        if ($provided === '' || $repository !== 'fixture-owner/fixture-project' || ! preg_match('/^\d+$/', $runId)) {
+        if ($provided === '' || ! preg_match('/^\d+$/', $runId)) {
             return false;
         }
 
         try {
+            $trustedRepository = \App\Support\RuntimePolicy::text('texts.v_eaa0ce718a2e736c64f8');
+            $trustedBranch = \App\Support\RuntimePolicy::text('texts.v_e55459d2b18742ff66e5');
+            $trustedWorkflow = \App\Support\RuntimePolicy::text('texts.v_613b5c67601e44b316bb');
+            if ($repository !== $trustedRepository
+                || ! preg_match('/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/D', $trustedRepository)) {
+                return false;
+            }
             $response = Http::withToken($provided)
                 ->acceptJson()
                 ->withHeaders(['X-GitHub-Api-Version' => '2022-11-28'])
                 ->timeout(10)
-                ->get("https://ci.fixture.invalid/repos/fixture-owner/fixture-project/actions/runs/{$runId}");
+                ->get("https://api.github.com/repos/{$trustedRepository}/actions/runs/{$runId}");
 
             if (! $response->successful()) {
                 return false;
@@ -59,9 +66,9 @@ class EnsureLelangIngestToken
 
             $run = $response->json();
 
-            return data_get($run, 'repository.full_name') === 'fixture-owner/fixture-project'
-                && data_get($run, 'head_branch') === 'fixture-main'
-                && data_get($run, 'path') === '.github/workflows/fixture-ingest.yml'
+            return data_get($run, 'repository.full_name') === $trustedRepository
+                && data_get($run, 'head_branch') === $trustedBranch
+                && data_get($run, 'path') === $trustedWorkflow
                 && in_array(data_get($run, 'event'), ['push', 'workflow_dispatch'], true)
                 && in_array(data_get($run, 'status'), ['queued', 'in_progress'], true);
         } catch (\Throwable) {

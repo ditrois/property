@@ -84,6 +84,7 @@ return static function (string $scratch, string $public): Application {
             });
         })->create();
     foreach ($fixtureHooks as $target => $fixture) $app->alias($fixture, $target);
+    $app->singleton(\App\Contracts\Rumah123IssueBody::class, \App\BuildSafe\Exports\FixtureRumah123IssueBody::class);
     $app->useAppPath($root.'/app');
     $app->usePublicPath($public);
     $app->useEnvironmentPath($scratch);

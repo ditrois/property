@@ -10,24 +10,24 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
-/**
- * Endpoints for the "local-in-Indonesia fetcher" workflow.
- *
- * Architecture: the Laravel Cloud app's egress IP is blocked by
- * auction.fixture.invalid. A small fetcher (the `lelang:fetch-and-push` artisan
- * command) runs from an Indonesian IP, paginates the upstream API, and
- * POSTs the raw items here in batches. Auth is a shared bearer token.
- */
+   
+                                                           
+  
+                                                                
+                                                                     
+                                                                       
+                                                                      
+   
 class LelangIngestController extends Controller
 {
     public function __construct(protected AuctionSyncService $sync) {}
 
-    /**
-     * POST /api/v1/lelang/session
-     *
-     * Open a sync session. Returns a session_id used to correlate batches
-     * to a single AuctionSyncLog row.
-     */
+       
+                                  
+      
+                                                                          
+                                      
+       
     public function startSession(Request $request): JsonResponse
     {
         $log = AuctionSyncLog::create(['started_at' => now()]);
@@ -38,12 +38,12 @@ class LelangIngestController extends Controller
         ]);
     }
 
-    /**
-     * POST /api/v1/lelang/ingest
-     *
-     * Body:
-     *   { "session_id": "12", "items": [ {raw auction.fixture.invalid item}, ... ] }
-     */
+       
+                                 
+      
+            
+                                                                          
+       
     public function ingest(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -80,21 +80,21 @@ class LelangIngestController extends Controller
             'skipped_detached' => $result['skipped_detached'],
             'failed' => $result['failed'],
             'errors' => $result['errors'],
-            // Echo back the seen ids so the fetcher can accumulate them
-            // and pass the full list to /finalize without us needing a
-            // cross-request cache on the server.
+                                                                        
+                                                                       
+                                                 
             'seen_external_ids' => $result['seen_external_ids'],
         ]);
     }
 
-    /**
-     * POST /api/v1/lelang/finalize
-     *
-     * Body: { "session_id": "12" }
-     *
-     * Marks the session done, runs the "mark unseen past-date auctions as
-     * ended" sweep, returns the final counters.
-     */
+       
+                                   
+      
+                                   
+      
+                                                                          
+                                                
+       
     public function finalize(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -117,18 +117,18 @@ class LelangIngestController extends Controller
                 'items_created' => $log->items_created,
                 'items_updated' => $log->items_updated,
                 'items_ended' => $log->items_ended,
-                // A retried 422 must not turn a skipped reconciliation into
-                // success merely because the failed session was closed.
+                                                                            
+                                                                        
                 'reconciliation_skipped' => collect($log->errors ?? [])->contains(fn ($error) => ($error['stage'] ?? null) === 'finalize'),
                 'reconciliation_completed' => empty($log->errors),
                 'errors' => $log->errors ?? [],
             ]);
         }
 
-        // An empty seen-list means the fetcher finished having seen nothing.
-        // Upstream genuinely listing zero lots for a whole province is far less
-        // likely than a glitch or a silently-truncated crawl, and reconciling on
-        // it would end every active synced lot. Refuse instead.
+                                                                             
+                                                                                
+                                                                                 
+                                                                
         if ($data['seen_external_ids'] === []) {
             $existing = is_array($log->errors) ? $log->errors : [];
             $log->update([
@@ -154,12 +154,12 @@ class LelangIngestController extends Controller
             ]);
         }
 
-        // A province-wide crawl should never reconcile from a tiny partial payload.
-        // Refuse to end records when the seen set is less than half of the
-        // current upstream-owned active inventory that reconciliation can
-        // actually end. Archived/ended historical rows accumulate forever
-        // and must not make every future complete catalogue look partial.
-        // Manual/detached lots remain outside this sweep and its denominator.
+                                                                                    
+                                                                           
+                                                                          
+                                                                          
+                                                                          
+                                                                              
         $knownSynced = Auction::query()->fromUpstream()
             ->whereNotNull('external_id')->where('status', Auction::STATUS_ACTIVE)->count();
         $seenCount = count(array_unique($data['seen_external_ids']));

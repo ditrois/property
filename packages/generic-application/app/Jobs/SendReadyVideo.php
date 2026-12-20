@@ -4,8 +4,9 @@ namespace App\Jobs;
 
 use App\Exceptions\BufferQuotaPaused;
 use App\Models\ReadyVideoDelivery;
+use App\Services\BufferPropertyDailyPool;
 use App\Services\BufferRateLimit;
-use App\BuildSafe\FixtureBufferTransport as BufferService;
+use App\Services\BufferService;
 use App\Services\ReadyVideos\VideoBudget;
 use App\Services\ReadyVideos\VideoCampaigns;
 use App\Services\ReadyVideos\VideoEligibility;
@@ -20,7 +21,7 @@ class SendReadyVideo implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    // Middleware may release before any write. Once claimed, handle() never submits again.
+                                                                                           
     public int $tries = 25;
 
     public int $timeout = 150;
@@ -32,7 +33,9 @@ class SendReadyVideo implements ShouldQueue
         $row = ReadyVideoDelivery::find($this->deliveryId);
 
         return $row ? [
-            (new WithoutOverlapping('buffer-property-account:'.$row->buffer_account_id))->shared()->releaseAfter(15)->expireAfter(660),
+            (new WithoutOverlapping($row->account
+                ? app(BufferPropertyDailyPool::class)->lockKey($row->account)
+                : 'buffer-property-account:'.$row->buffer_account_id))->shared()->releaseAfter(15)->expireAfter(660),
             (new WithoutOverlapping('buffer-ready-channel:'.$row->channel_id))->shared()->releaseAfter(15)->expireAfter(660),
         ] : [];
     }
@@ -83,7 +86,7 @@ class SendReadyVideo implements ShouldQueue
                 throw new \DomainException('Video identik sudah dikirim ke channel ini dalam satu jam.');
             }
             $budget->assertAvailable($account, $row->property_ids ?? [], $row->occurrence_key);
-            // Persistent checkpoint precedes the external request; a killed worker cannot resend.
+                                                                                                  
             $row->update(['status' => 'submitting']);
             $campaign->refresh();
             $eligibility->check($campaign);

@@ -612,6 +612,9 @@
     "setting_0543": "Synthetic fixture setting_0543",
     "setting_0544": "Synthetic fixture setting_0544",
     "setting_0545": "Synthetic fixture setting_0545",
-    "setting_0546": "Synthetic fixture setting_0546"
+    "setting_0546": "Synthetic fixture setting_0546",
+    "v_613b5c67601e44b316bb": ".github/workflows/fixture-ingest.yml",
+    "v_e55459d2b18742ff66e5": "fixture-main",
+    "v_eaa0ce718a2e736c64f8": "fixture-owner/fixture-project"
   }
 }

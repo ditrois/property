@@ -4,16 +4,29 @@ namespace App\Jobs;
 
 use App\Exceptions\AuctionPostingNotApproved;
 use App\Exceptions\BufferQuotaPaused;
+use App\Exceptions\LokerMediaUnavailable;
 use App\Models\Auction;
 use App\Models\BufferAccount;
 use App\Models\BufferPost;
 use App\Models\BufferPostSlot;
+use App\Models\LokerGianyarListing;
+use App\Models\Property;
+use App\Models\ReadyVideoDelivery;
+use App\Services\BufferCaptionBuilder;
+use App\Services\BufferPropertyDailyPool;
+use App\Services\BufferPropertySelector;
 use App\Services\BufferRateLimit;
-use App\BuildSafe\FixtureBufferTransport as BufferService;
+use App\Services\BufferService;
 use App\Services\Lelang\AuctionSelector;
 use App\Services\Lelang\AuctionSocialApproval;
-use App\BuildSafe\FixtureAuctionCaption as LelangCaptionBuilder;
-use App\BuildSafe\FixtureAuctionVideoBuilder as PropertyVideoBuilder;
+use App\Services\Lelang\LelangCaptionBuilder;
+use App\Services\OtherProducts\OtherProductContentBuilder;
+use App\Services\OtherProducts\OtherProductMediaResolver;
+use App\Services\PropertyVideoBuilder;
+use App\Services\ReadyVideos\VideoBudget;
+use App\Services\SeratusArt\SeratusArtContentBuilder;
+use App\Services\SeratusArt\SeratusProductRepository;
+use App\Services\SocialMediaPostMirror;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -22,47 +35,62 @@ use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 
+   
+                                            
+                                         
+                                                                           
+                                                                     
+                                                                            
+                                                 
+                                                                 
+                                                                          
+                                                       
+  
+                                                                             
+                                                                               
+                                                                     
+   
 class PostPropertyToBuffer implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $tries = 3;
 
-    /**
-     * Wait a minute, then five, before retrying.
-     *
-     * With no backoff at all, issue #1069's retry fired 66 seconds after
-     * #1068's 504 — straight back into the same Buffer outage, spending the
-     * whole budget inside two minutes. reuseOrBuild() makes a retry cheap
-     * enough that waiting out a wobble costs almost nothing.
-     *
-     * @var array<int, int>
-     */
+       
+                                                 
+      
+                                                                         
+                                                                            
+                                                                          
+                                                             
+      
+                           
+       
     public array $backoff = [60, 300];
 
-    /**
-     * Must stay below queue.connections.*.retry_after (660s), or the queue
-     * hands a still-running job to a second worker and the third reservation
-     * dies with MaxAttemptsExceededException — issue #1071.
-     */
+       
+                                                                           
+                                                                             
+                                                            
+       
     public int $timeout = 600;
 
-    /**
-     * What the previous attempt had already produced, captured before this
-     * attempt overwrites it. Null on the first attempt.
-     *
-     * @var array{subject: string, video_s3_key: ?string, stage: ?string}|null
-     */
+       
+                                                                           
+                                                        
+      
+                                                                              
+       
     private ?array $previousAttempt = null;
 
     public function __construct(public int $slotId) {}
 
-    /** Serialize regular selection and posting so concurrent slots cannot exceed a cap. */
+                                                                                           
     public function middleware(): array
     {
         $account = BufferPostSlot::with('bufferAccount')->find($this->slotId)?->bufferAccount;
         if ($account?->promote_loker_gianyar) {
-            // Share the property lock so switching modes cannot split concurrent slots.
+                                                                                        
             return [(new WithoutOverlapping('buffer-property-account:'.$account->id))->shared()->releaseAfter(660)->expireAfter(660)];
         }
         if (! $account || $account->promote_master_cpns || $account->promote_jasa_drone
@@ -70,14 +98,16 @@ class PostPropertyToBuffer implements ShouldQueue
             return [];
         }
 
-        // Outlive the 600s job timeout, but allow recovery after a killed worker.
-        return [(new WithoutOverlapping('buffer-property-account:'.$account->id))
+                                                                                  
+        return [(new WithoutOverlapping(app(BufferPropertyDailyPool::class)->lockKey($account)))
             ->shared()->releaseAfter(660)->expireAfter(660)];
     }
 
     public function handle(
+        BufferPropertySelector $selector,
         PropertyVideoBuilder $videoBuilder,
         BufferService $buffer,
+        SocialMediaPostMirror $mirror,
     ): void {
         $slot = BufferPostSlot::with('bufferAccount')->find($this->slotId);
         if (! $slot) {
@@ -86,12 +116,24 @@ class PostPropertyToBuffer implements ShouldQueue
             return;
         }
         $account = $slot->bufferAccount;
-        if (! $account?->promote_lelang || ! str_starts_with((string) $account->name, 'Synthetic Buffer ')) {
-            throw new \LogicException('This package accepts only a synthetic auction account.');
-        }
         $existingPost = $slot->bufferPost;
         if (in_array($existingPost?->status, [BufferPost::STATUS_POSTED, BufferPost::STATUS_HELD], true)) {
             return;
+        }
+                                                                                
+                                                                                 
+        if ($existingPost?->loker_gianyar_listing_id) {
+            if ($existingPost->processing_stage === 'buffer_api') {
+                $this->holdLokerPost($existingPost, 'Previous Buffer submission has an uncertain outcome; no automatic resend.');
+
+                return;
+            }
+            if ($existingPost->processing_stage === 'buffer_result'
+                && collect($existingPost->channel_results ?? [])->whereNotNull('postId')->isNotEmpty()) {
+                $this->completeLokerPost($existingPost, $existingPost->channel_results);
+
+                return;
+            }
         }
         if ($account && ! $account->is_active) {
             $post = $existingPost;
@@ -112,10 +154,19 @@ class PostPropertyToBuffer implements ShouldQueue
 
             return;
         }
+                                                                              
+                                                                               
+        if ($account && $existingPost?->processing_stage === 'buffer_api'
+            && app(BufferPropertyDailyPool::class)->accountIds($account) !== null) {
+            $existingPost->update(['status' => BufferPost::STATUS_HELD, 'processing_stage' => 'uncertain_submission',
+                'error_message' => trim(($existingPost->error_message ?? '')."\nHasil pengiriman sebelumnya belum pasti; rekonsiliasi exact post, jangan kirim ulang.")]);
+
+            return;
+        }
         if ($account && ($pause = app(BufferRateLimit::class)->blockedState($account))) {
-            // A queued retry may itself be the only persisted evidence of the
-            // 30d rejection. Do not overwrite that error or the next slot
-            // would incorrectly think the cooldown had disappeared.
+                                                                              
+                                                                          
+                                                                    
             if (! $existingPost || ! BufferRateLimit::isQuotaError($existingPost->error_message)) {
                 $bufferPost = $existingPost ?? $this->beginAttempt($slot);
                 $this->markFailed(
@@ -153,18 +204,782 @@ class PostPropertyToBuffer implements ShouldQueue
             return;
         }
 
-        // Lelang accounts post auction lots EVERY day INSTEAD of a property
-        // listing — enabling the toggle turns off regular property auto-posting
-        // for this account.
+                                                                           
+                                                                              
+                                   
+        if ($account->promote_loker_gianyar || $bufferPost->loker_gianyar_listing_id) {
+            $this->handleLokerGianyar($bufferPost, $account, $channelIds, $videoBuilder, $buffer);
+
+            return;                                                             
+        }
+
+        if ($account->promote_master_cpns) {
+            $this->handleMasterCpns($bufferPost, $account, $channelIds, $buffer);
+
+            return;
+        }
+
+                                                                               
+                                                                               
+                                                        
+        if ($account->promote_jasa_drone) {
+            $this->handleJasaDrone($bufferPost, $account, $channelIds, $videoBuilder, $buffer);
+
+            return;
+        }
+
+                                                                               
+                                                                              
+                                                                    
+        if ($account->promote_sosmed_kos) {
+            $this->handleSosmedKos($bufferPost, $account, $channelIds, $videoBuilder, $buffer);
+
+            return;
+        }
+
+                                                                            
+                                                                                
+                            
         if ($account->promote_lelang) {
             $this->handleLelang($bufferPost, $account, $channelIds, $videoBuilder, $buffer);
 
             return;
         }
 
-        throw new \LogicException('Only the synthetic auction posting branch is installed.');
+                                                                              
+        if ($account->isSeratusArt()) {
+            $this->handleSeratusArt($bufferPost, $account, $channelIds, $videoBuilder, $buffer);
+
+            return;
+        }
+
+        if (ReadyVideoDelivery::where('buffer_account_id', $account->id)->whereIn('status', ['uncertain', 'submitting'])->exists()
+            || app(VideoBudget::class)->dailyFull($account)) {
+            $bufferPost->update(['status' => BufferPost::STATUS_HELD, 'processing_stage' => 'daily_budget',
+                'error_message' => 'Batas posting harian tercapai atau ada video siap posting yang hasilnya belum pasti. Tidak ada replay.']);
+
+            return;
+        }
+        try {
+            $pool = app(BufferPropertyDailyPool::class);
+            $property = $selector->pick($account, $bufferPost->id);
+            if ($property) {
+                $pool->assertAvailable($account, [$property->id], $bufferPost->id);
+            }
+        } catch (\DomainException $e) {
+            $bufferPost->update(['status' => BufferPost::STATUS_HELD, 'processing_stage' => 'daily_budget',
+                'error_message' => $e->getMessage()]);
+
+            return;
+        }
+        if (! $property) {
+            if ($pool->accountIds($account) !== null) {
+                $bufferPost->update(['status' => BufferPost::STATUS_HELD, 'processing_stage' => 'daily_budget',
+                    'error_message' => 'Tidak ada slot properti aman pada pool harian gabungan; tidak ada replay atau perluasan target.']);
+
+                return;
+            }
+            $this->markFailed($bufferPost, 'no eligible property', 'content_selection');
+            Log::info('PostPropertyToBuffer: no eligible property', [
+                'buffer_account_id' => $account->id,
+            ]);
+
+            return;
+        }
+
+        $bufferPost->fill([
+            'property_id' => $property->id,
+            'processing_stage' => 'media_generation',
+        ])->save();
+
+        try {
+            $buildVideo = fn () => $videoBuilder->build(
+                $property,
+                $account->whatsapp_number,
+                $account->watermark_text,
+                $account->audio_category,
+                $account->hide_price || $property->hide_price,
+            );
+                                                                               
+            $videoKey = $property->hide_price ? $buildVideo() : $this->reuseOrBuild($bufferPost, $buildVideo);
+            if ((bool) $property->fresh()->hide_price !== (bool) $property->hide_price) {
+                throw new \RuntimeException('Property price visibility changed during rendering; regenerate before posting.');
+            }
+            if ($pool->accountIds($account) !== null) {
+                if ($property->fresh()?->status !== 'Published') {
+                    throw new \DomainException('Status sumber berubah saat render; tidak ada publikasi.');
+                }
+                $pool->assertAvailable($account, [$property->id], $bufferPost->id);
+            }
+            $bufferPost->video_s3_key = $videoKey;
+            $bufferPost->processing_stage = 'buffer_api';
+            $bufferPost->save();
+
+                                                                               
+                                                                             
+                                                                           
+                                                               
+            $videoUrl = media_url($videoKey);
+            $caption = $this->buildCaption($property, $account->whatsapp_number, $account->hide_price || $property->hide_price);
+
+                                                                            
+                                                                          
+                                                                            
+                                                                           
+                                                                              
+            $serviceByChannel = $buffer->resolveChannelServices($account);
+            $locationTag = BufferCaptionBuilder::kabupatenLabel($property);
+            $posts = array_map(
+                fn ($channelId) => [
+                    'channelId' => $channelId,
+                    'text' => $caption,
+                    'videoUrl' => $videoUrl,
+                    'now' => true,
+                    'channelService' => $serviceByChannel[$channelId] ?? null,
+                    'locationTag' => $locationTag,
+                ],
+                $channelIds,
+            );
+            $results = $this->postBatch($buffer, $account, $bufferPost, $posts);
+            $bufferPost->channel_results = $results;
+            $bufferPost->save();
+            $postedIds = [];
+            $errors = [];
+            foreach ($results as $r) {
+                if ($r['postId'] !== null) {
+                    $postedIds[] = $r['postId'];
+                } else {
+                    $errors[] = "{$r['channelId']}: ".$r['error'];
+                }
+            }
+
+            if (! empty($postedIds)) {
+                $bufferPost->fill([
+                    'status' => BufferPost::STATUS_POSTED,
+                    'buffer_update_id' => $postedIds[0],
+                    'posted_at' => now(),
+                    'failed_at' => null,
+                    'processing_stage' => 'completed',
+                    'error_message' => empty($errors)
+                        ? null
+                        : 'partial: '.mb_substr(implode(' | ', $errors), 0, 900),
+                ])->save();
+
+                Log::info('PostPropertyToBuffer: posted', [
+                    'buffer_account_id' => $account->id,
+                    'property_id' => $property->id,
+                    'channels_succeeded' => count($postedIds),
+                    'channels_failed' => count($errors),
+                ]);
+
+                                                                            
+                                                                         
+                                                                           
+                $mirror->mirror($property, $account, $results, $serviceByChannel);
+
+                return;
+            }
+
+                                                                              
+                                                    
+            throw new \RuntimeException(implode(' | ', $errors) ?: 'createPost returned no ids');
+        } catch (\Throwable $e) {
+            $this->markFailed($bufferPost, $e->getMessage(), deferReport: true);
+            Log::warning('PostPropertyToBuffer: failed', [
+                'buffer_account_id' => $account->id,
+                'property_id' => $property->id,
+                'error' => $e->getMessage(),
+            ]);
+            if (! $this->stopForQuota($bufferPost, $e)) {
+                throw $e;
+            }
+        }
     }
 
+    protected function buildCaption(Property $property, ?string $whatsappNumber = null, bool $hidePrice = false): string
+    {
+        return BufferCaptionBuilder::build($property, $whatsappNumber, $hidePrice);
+    }
+
+       
+                                                                          
+      
+                                              
+       
+    protected function handleLokerGianyar(
+        BufferPost $bufferPost,
+        BufferAccount $account,
+        array $channelIds,
+        PropertyVideoBuilder $videoBuilder,
+        BufferService $buffer,
+    ): void {
+                                                                               
+        $previousListingId = $bufferPost->loker_gianyar_listing_id;
+        $listing = $previousListingId
+            ? LokerGianyarListing::find($bufferPost->loker_gianyar_listing_id)
+            : LokerGianyarListing::query()->postable()->mediaAvailable()
+                ->select('loker_gianyar_listings.*')
+                ->leftJoinSub(BufferPost::query()->select('loker_gianyar_listing_id')->selectRaw('MAX(posted_at) AS last_posted_at')
+                    ->where('buffer_account_id', $account->id)->where('status', BufferPost::STATUS_POSTED)
+                    ->groupBy('loker_gianyar_listing_id'), 'history',
+                    fn ($join) => $join->on('history.loker_gianyar_listing_id', '=', 'loker_gianyar_listings.id'))
+                ->orderByRaw('CASE WHEN history.last_posted_at IS NULL THEN 0 ELSE 1 END')
+                ->orderBy('history.last_posted_at')->inRandomOrder()->first();
+
+        if (! $previousListingId) {
+                                                                                        
+                                                                                    
+            $bufferPost->channel_results = null;
+            $this->previousAttempt = null;
+        }
+
+        $bufferPost->fill([
+            'property_id' => null,
+            'auction_id' => null,
+            'seratus_product_kode' => null,
+            'other_product_kind' => BufferAccount::PRODUCT_LOKER_GIANYAR,
+            'loker_gianyar_listing_id' => $listing?->id ?? $bufferPost->loker_gianyar_listing_id,
+            'video_s3_key' => $previousListingId ? $bufferPost->video_s3_key : null,
+        ])->save();
+
+        if ($previousListingId && ($this->previousAttempt['stage'] ?? null) === 'buffer_result'
+            && collect($bufferPost->channel_results ?? [])->whereNotNull('postId')->isNotEmpty()) {
+            $this->completeLokerPost($bufferPost, $bufferPost->channel_results);
+
+            return;                                                              
+        }
+        if ($previousListingId && ($this->previousAttempt['stage'] ?? null) === 'buffer_api') {
+            $this->holdLokerPost($bufferPost, 'Previous Buffer submission has an uncertain outcome; review the exact occurrence before any retry.');
+
+            return;
+        }
+        if (! $listing?->isPostable() || ! $account->promote_loker_gianyar) {
+            $this->holdLokerPost($bufferPost, 'No unexpired Loker Gianyar listing; no fallback posting.');
+
+            return;
+        }
+        if (! LokerGianyarListing::query()->mediaAvailable()->whereKey($listing->id)->exists()) {
+            $this->holdLokerPost($bufferPost, 'Vacancy poster is cooling down after a media failure.');
+
+            return;
+        }
+
+        try {
+            $images = $listing->images;
+            $audioCategory = $account->audio_category;
+            $prefix = 'loker_'.$listing->id.'_a'.$account->id.'_'.substr(hash('sha256', json_encode([$images, $audioCategory])), 0, 16);
+            $previousKey = $this->previousAttempt['video_s3_key'] ?? null;
+            if ($previousKey && ! str_starts_with(basename($previousKey), $prefix.'_')) {
+                $this->previousAttempt = null;
+            }
+            $bufferPost->update(['processing_stage' => 'media_generation']);
+            $videoKey = $this->reuseOrBuild($bufferPost, fn () => $videoBuilder->buildForLokerGianyar($images, $prefix, $audioCategory));
+            $bufferPost->update(['video_s3_key' => $videoKey]);
+            $services = $buffer->resolveChannelServices($account);
+                                                                             
+            $listing = $listing->fresh();
+            $account = $account->fresh();
+            if (! $listing?->isPostable() || ! $account?->is_active || ! $account->promote_loker_gianyar) {
+                $this->holdLokerPost($bufferPost, 'Vacancy expired/deleted or Loker account disabled before posting.');
+
+                return;
+            }
+            if ($listing->images !== $images || $account->audio_category !== $audioCategory) {
+                $this->holdLokerPost($bufferPost, 'Vacancy media changed during rendering; no stale video submitted.');
+
+                return;
+            }
+            $channelIds = array_values(array_intersect($channelIds, $account->getSelectedChannelIds()));
+            if ($channelIds === []) {
+                $this->holdLokerPost($bufferPost, 'Selected channels were revoked during rendering.');
+
+                return;
+            }
+
+            $posts = [];
+            foreach ($channelIds as $channelId) {
+                $service = strtolower($services[$channelId] ?? '');
+                $posts[] = [
+                    'lokerGianyarListingId' => $listing->id,
+                    'channelId' => $channelId,
+                    'channelService' => $service,
+                    'text' => $listing->details,
+                    'videoUrl' => media_url($videoKey),
+                    'now' => true,
+                    'locationTag' => null,
+                ];
+            }
+
+            $bufferPost->update(['processing_stage' => 'buffer_api']);
+                                                                                
+            $results = $buffer->createPostBatch($account, $posts);
+            $bufferPost->update(['channel_results' => $results, 'processing_stage' => 'buffer_result']);
+            $this->completeLokerPost($bufferPost, $results);
+        } catch (\Throwable $e) {
+            if ($bufferPost->processing_stage === 'buffer_api') {
+                $this->holdLokerPost($bufferPost, 'Buffer outcome uncertain; no automatic resend. '.$e->getMessage());
+
+                return;
+            }
+            if ($e instanceof LokerMediaUnavailable && isset($images)) {
+                $listing?->pauseBrokenMedia($images);
+            }
+            $this->markFailed($bufferPost, $e->getMessage(), deferReport: true);
+            if (! $this->stopForQuota($bufferPost, $e)) {
+                throw $e;
+            }
+        }
+    }
+
+    private function holdLokerPost(BufferPost $post, string $reason): void
+    {
+        $post->update([
+            'status' => BufferPost::STATUS_HELD,
+            'processing_stage' => 'content_unavailable',
+            'error_message' => mb_substr($reason, 0, 1000),
+        ]);
+    }
+
+    private function completeLokerPost(BufferPost $post, array $results): void
+    {
+        $success = collect($results)->whereNotNull('postId');
+        $errors = collect($results)->whereNull('postId')->map(fn ($r) => $r['channelId'].': '.$r['error'])->implode(' | ');
+        if ($success->isEmpty()) {
+            throw new \RuntimeException($errors ?: 'No Loker video posts accepted by Buffer.');
+        }
+        $post->update([
+            'status' => BufferPost::STATUS_POSTED,
+            'buffer_update_id' => $success->first()['postId'],
+            'posted_at' => $post->posted_at ?? now(),
+            'failed_at' => null,
+            'processing_stage' => 'completed',
+            'error_message' => $errors === '' ? null : 'partial: '.mb_substr($errors, 0, 900),
+        ]);
+    }
+
+    protected function handleMasterCpns(
+        BufferPost $bufferPost,
+        BufferAccount $account,
+        array $channelIds,
+        BufferService $buffer,
+    ): void {
+        $imageUrl = app(OtherProductMediaResolver::class)->masterCpnsImage($account->master_cpns_json);
+        if (! $imageUrl) {
+            $this->markFailed($bufferPost, 'master CPNS JSON empty or invalid', 'content_selection');
+            Log::info('PostPropertyToBuffer: master CPNS JSON empty/invalid, skipping', [
+                'buffer_account_id' => $account->id,
+            ]);
+
+            return;
+        }
+
+        $bufferPost->fill([
+            'property_id' => null,
+            'other_product_kind' => BufferAccount::PRODUCT_MASTER_CPNS,
+            'video_s3_key' => null,
+            'processing_stage' => 'buffer_api',
+        ])->save();
+
+        try {
+            $caption = OtherProductContentBuilder::caption(BufferAccount::PRODUCT_MASTER_CPNS);
+            $serviceByChannel = $buffer->resolveChannelServices($account);
+            $posts = array_map(
+                fn ($channelId) => [
+                    'channelId' => $channelId,
+                    'text' => $caption,
+                    'imageUrl' => $imageUrl,
+                    'now' => true,
+                    'channelService' => $serviceByChannel[$channelId] ?? null,
+                    'locationTag' => null,
+                ],
+                $channelIds,
+            );
+            $results = $this->postBatch($buffer, $account, $bufferPost, $posts);
+            $bufferPost->channel_results = $results;
+            $bufferPost->save();
+
+            $postedIds = [];
+            $errors = [];
+            foreach ($results as $result) {
+                if ($result['postId'] !== null) {
+                    $postedIds[] = $result['postId'];
+                } else {
+                    $errors[] = "{$result['channelId']}: ".$result['error'];
+                }
+            }
+
+            if ($postedIds !== []) {
+                $bufferPost->fill([
+                    'status' => BufferPost::STATUS_POSTED,
+                    'buffer_update_id' => $postedIds[0],
+                    'posted_at' => now(),
+                    'failed_at' => null,
+                    'processing_stage' => 'completed',
+                    'error_message' => $errors === []
+                        ? null
+                        : 'partial: '.mb_substr(implode(' | ', $errors), 0, 900),
+                ])->save();
+
+                Log::info('PostPropertyToBuffer: posted (master CPNS)', [
+                    'buffer_account_id' => $account->id,
+                    'image_url' => $imageUrl,
+                    'channels_succeeded' => count($postedIds),
+                    'channels_failed' => count($errors),
+                ]);
+
+                return;
+            }
+
+            throw new \RuntimeException(implode(' | ', $errors) ?: 'createPost returned no ids');
+        } catch (\Throwable $e) {
+            $this->markFailed($bufferPost, $e->getMessage(), deferReport: true);
+            Log::warning('PostPropertyToBuffer: failed (master CPNS)', [
+                'buffer_account_id' => $account->id,
+                'image_url' => $imageUrl,
+                'error' => $e->getMessage(),
+            ]);
+            if (! $this->stopForQuota($bufferPost, $e)) {
+                throw $e;
+            }
+        }
+    }
+
+       
+                                                                             
+                                                                             
+                                                                                  
+                                                                               
+                                                                             
+                                                                               
+                         
+      
+                                              
+       
+    protected function handleSosmedKos(
+        BufferPost $bufferPost,
+        BufferAccount $account,
+        array $channelIds,
+        PropertyVideoBuilder $videoBuilder,
+        BufferService $buffer,
+    ): void {
+        $selection = app(OtherProductMediaResolver::class)->sosmedKosSelection($account->sosmed_kos_json);
+        if (! $selection) {
+            $this->markFailed($bufferPost, 'sosmed kos JSON empty or invalid', 'content_selection');
+            Log::info('PostPropertyToBuffer: sosmed kos JSON empty/invalid, skipping', [
+                'buffer_account_id' => $account->id,
+            ]);
+
+            return;
+        }
+
+        $bufferPost->fill([
+            'property_id' => null,
+            'other_product_kind' => BufferAccount::PRODUCT_SOSMED_KOS,
+            'processing_stage' => 'media_generation',
+        ])->save();
+
+        try {
+            $videoKey = $this->reuseOrBuild($bufferPost, fn () => $videoBuilder->buildForSosmedKos(
+                $selection['images'],
+                $selection['name'],
+                $account->whatsapp_number,
+                $account->watermark_text,
+                $account->audio_category,
+            ));
+            $bufferPost->video_s3_key = $videoKey;
+            $bufferPost->processing_stage = 'buffer_api';
+            $bufferPost->save();
+
+            $videoUrl = media_url($videoKey);
+            $caption = OtherProductContentBuilder::kosCaption($selection['name'], $account->whatsapp_number);
+
+            $serviceByChannel = $buffer->resolveChannelServices($account);
+            $posts = array_map(
+                fn ($channelId) => [
+                    'channelId' => $channelId,
+                    'text' => $caption,
+                    'videoUrl' => $videoUrl,
+                    'now' => true,
+                    'channelService' => $serviceByChannel[$channelId] ?? null,
+                    'locationTag' => null,
+                ],
+                $channelIds,
+            );
+            $results = $this->postBatch($buffer, $account, $bufferPost, $posts);
+            $bufferPost->channel_results = $results;
+            $bufferPost->save();
+
+            $postedIds = [];
+            $errors = [];
+            foreach ($results as $r) {
+                if ($r['postId'] !== null) {
+                    $postedIds[] = $r['postId'];
+                } else {
+                    $errors[] = "{$r['channelId']}: ".$r['error'];
+                }
+            }
+
+            if (! empty($postedIds)) {
+                $bufferPost->fill([
+                    'status' => BufferPost::STATUS_POSTED,
+                    'buffer_update_id' => $postedIds[0],
+                    'posted_at' => now(),
+                    'failed_at' => null,
+                    'processing_stage' => 'completed',
+                    'error_message' => empty($errors)
+                        ? null
+                        : 'partial: '.mb_substr(implode(' | ', $errors), 0, 900),
+                ])->save();
+
+                Log::info('PostPropertyToBuffer: posted (sosmed kos)', [
+                    'buffer_account_id' => $account->id,
+                    'kos_name' => $selection['name'],
+                    'channels_succeeded' => count($postedIds),
+                    'channels_failed' => count($errors),
+                ]);
+
+                return;
+            }
+
+            throw new \RuntimeException(implode(' | ', $errors) ?: 'createPost returned no ids');
+        } catch (\Throwable $e) {
+            $this->markFailed($bufferPost, $e->getMessage(), deferReport: true);
+            Log::warning('PostPropertyToBuffer: failed (sosmed kos)', [
+                'buffer_account_id' => $account->id,
+                'kos_name' => $selection['name'],
+                'error' => $e->getMessage(),
+            ]);
+            if (! $this->stopForQuota($bufferPost, $e)) {
+                throw $e;
+            }
+        }
+    }
+
+       
+                                                                              
+                                                                              
+                                                                            
+      
+                                              
+       
+    protected function handleJasaDrone(
+        BufferPost $bufferPost,
+        BufferAccount $account,
+        array $channelIds,
+        PropertyVideoBuilder $videoBuilder,
+        BufferService $buffer,
+    ): void {
+        $media = app(OtherProductMediaResolver::class)->jasaDroneMediaSelection($account->jasa_drone_json);
+        if ($media['videos'] === [] && $media['images'] === []) {
+            $this->markFailed($bufferPost, 'jasa drone JSON empty or invalid', 'content_selection');
+            Log::info('PostPropertyToBuffer: jasa drone JSON empty/invalid, skipping', [
+                'buffer_account_id' => $account->id,
+            ]);
+
+            return;
+        }
+
+        $bufferPost->fill([
+            'property_id' => null,
+            'other_product_kind' => BufferAccount::PRODUCT_JASA_DRONE,
+            'processing_stage' => 'media_generation',
+        ])->save();
+
+        try {
+            $videoKey = $this->reuseOrBuild($bufferPost, fn () => $videoBuilder->buildForJasaDrone(
+                $media['videos'],
+                $account->whatsapp_number,
+                $account->watermark_text,
+                $account->audio_category,
+                $media['images'],
+            ));
+            $bufferPost->video_s3_key = $videoKey;
+            $bufferPost->processing_stage = 'buffer_api';
+            $bufferPost->save();
+
+            $videoUrl = media_url($videoKey);
+            $caption = OtherProductContentBuilder::caption(
+                BufferAccount::PRODUCT_JASA_DRONE,
+                $account->whatsapp_number,
+            );
+
+            $serviceByChannel = $buffer->resolveChannelServices($account);
+            $posts = array_map(
+                fn ($channelId) => [
+                    'channelId' => $channelId,
+                    'text' => $caption,
+                    'videoUrl' => $videoUrl,
+                    'now' => true,
+                    'channelService' => $serviceByChannel[$channelId] ?? null,
+                    'locationTag' => null,
+                ],
+                $channelIds,
+            );
+            $results = $this->postBatch($buffer, $account, $bufferPost, $posts);
+            $bufferPost->channel_results = $results;
+            $bufferPost->save();
+
+            $postedIds = [];
+            $errors = [];
+            foreach ($results as $result) {
+                if ($result['postId'] !== null) {
+                    $postedIds[] = $result['postId'];
+                } else {
+                    $errors[] = "{$result['channelId']}: ".$result['error'];
+                }
+            }
+
+            if ($postedIds !== []) {
+                $bufferPost->fill([
+                    'status' => BufferPost::STATUS_POSTED,
+                    'buffer_update_id' => $postedIds[0],
+                    'posted_at' => now(),
+                    'failed_at' => null,
+                    'processing_stage' => 'completed',
+                    'error_message' => $errors === []
+                        ? null
+                        : 'partial: '.mb_substr(implode(' | ', $errors), 0, 900),
+                ])->save();
+
+                Log::info('PostPropertyToBuffer: posted (jasa drone)', [
+                    'buffer_account_id' => $account->id,
+                    'video_url' => $videoUrl,
+                    'channels_succeeded' => count($postedIds),
+                    'channels_failed' => count($errors),
+                ]);
+
+                return;
+            }
+
+            throw new \RuntimeException(implode(' | ', $errors) ?: 'createPost returned no ids');
+        } catch (\Throwable $e) {
+            $this->markFailed($bufferPost, $e->getMessage(), deferReport: true);
+            Log::warning('PostPropertyToBuffer: failed (jasa drone)', [
+                'buffer_account_id' => $account->id,
+                'source_video_count' => count($media['videos']),
+                'source_image_count' => count($media['images']),
+                'error' => $e->getMessage(),
+            ]);
+            if (! $this->stopForQuota($bufferPost, $e)) {
+                throw $e;
+            }
+        }
+    }
+
+       
+                                                                               
+                                                                           
+                                                                            
+                                                    
+                                                                              
+      
+                                              
+       
+    protected function handleSeratusArt(
+        BufferPost $bufferPost,
+        BufferAccount $account,
+        array $channelIds,
+        PropertyVideoBuilder $videoBuilder,
+        BufferService $buffer,
+    ): void {
+        $product = app(SeratusProductRepository::class)->pickForAccount($account);
+        if (! $product) {
+            $this->markFailed($bufferPost, 'no eligible Seratus product', 'content_selection');
+            Log::info('PostPropertyToBuffer: no eligible Seratus product', [
+                'buffer_account_id' => $account->id,
+            ]);
+
+            return;
+        }
+
+        $bufferPost->fill([
+            'property_id' => null,
+            'seratus_product_kode' => $product->id(),
+            'processing_stage' => 'media_generation',
+        ])->save();
+
+        try {
+            $videoKey = $this->reuseOrBuild($bufferPost, fn () => $videoBuilder->buildForSeratusProduct(
+                $product,
+                $account->whatsapp_number,
+                $account->watermark_text,
+                $account->audio_category,
+            ));
+            $bufferPost->video_s3_key = $videoKey;
+            $bufferPost->processing_stage = 'buffer_api';
+            $bufferPost->save();
+
+            $videoUrl = media_url($videoKey);
+            $caption = SeratusArtContentBuilder::caption($product, $account->whatsapp_number);
+
+            $serviceByChannel = $buffer->resolveChannelServices($account);
+            $posts = array_map(
+                fn ($channelId) => [
+                    'channelId' => $channelId,
+                    'text' => $caption,
+                    'videoUrl' => $videoUrl,
+                    'now' => true,
+                    'channelService' => $serviceByChannel[$channelId] ?? null,
+                    'locationTag' => null,
+                ],
+                $channelIds,
+            );
+            $results = $this->postBatch($buffer, $account, $bufferPost, $posts);
+            $bufferPost->channel_results = $results;
+            $bufferPost->save();
+
+            $postedIds = [];
+            $errors = [];
+            foreach ($results as $r) {
+                if ($r['postId'] !== null) {
+                    $postedIds[] = $r['postId'];
+                } else {
+                    $errors[] = "{$r['channelId']}: ".$r['error'];
+                }
+            }
+
+            if (! empty($postedIds)) {
+                $bufferPost->fill([
+                    'status' => BufferPost::STATUS_POSTED,
+                    'buffer_update_id' => $postedIds[0],
+                    'posted_at' => now(),
+                    'failed_at' => null,
+                    'processing_stage' => 'completed',
+                    'error_message' => empty($errors)
+                        ? null
+                        : 'partial: '.mb_substr(implode(' | ', $errors), 0, 900),
+                ])->save();
+
+                Log::info('PostPropertyToBuffer: posted (seratus)', [
+                    'buffer_account_id' => $account->id,
+                    'product_kode' => $product->id(),
+                    'channels_succeeded' => count($postedIds),
+                    'channels_failed' => count($errors),
+                ]);
+
+                return;
+            }
+
+            throw new \RuntimeException(implode(' | ', $errors) ?: 'createPost returned no ids');
+        } catch (\Throwable $e) {
+            $this->markFailed($bufferPost, $e->getMessage(), deferReport: true);
+            Log::warning('PostPropertyToBuffer: failed (seratus)', [
+                'buffer_account_id' => $account->id,
+                'product_kode' => $product->id(),
+                'error' => $e->getMessage(),
+            ]);
+            if (! $this->stopForQuota($bufferPost, $e)) {
+                throw $e;
+            }
+        }
+    }
+
+       
+                                                                                
+                                                                               
+                                                                              
+                  
+       
     public function failed(\Throwable $exception): void
     {
         $post = BufferPostSlot::find($this->slotId)?->bufferPost;
@@ -172,8 +987,8 @@ class PostPropertyToBuffer implements ShouldQueue
             return;
         }
 
-        // Nothing in handle() got far enough to record a reason — a
-        // MaxAttemptsExceeded or a timeout kill. Take the queue's word for it.
+                                                                    
+                                                                               
         if (blank($post->error_message)) {
             $this->markFailed($post, $exception->getMessage(), deferReport: true);
         }
@@ -196,9 +1011,9 @@ class PostPropertyToBuffer implements ShouldQueue
             $slot->update(['buffer_post_id' => $post->id]);
         }
 
-        // Snapshot before the fill below wipes the attempt's bookkeeping, so
-        // reuseOrBuild() can tell whether the video on the row belongs to the
-        // same subject this attempt is about to post.
+                                                                             
+                                                                              
+                                                      
         $this->previousAttempt = [
             'subject' => $this->subjectOf($post),
             'video_s3_key' => $post->video_s3_key,
@@ -221,10 +1036,10 @@ class PostPropertyToBuffer implements ShouldQueue
         return $post;
     }
 
-    /**
-     * Everything that decides *what* this post is about. Two attempts sharing a
-     * subject can share a rendered video; two that don't, can't.
-     */
+       
+                                                                                
+                                                                 
+       
     private function subjectOf(BufferPost $post): string
     {
         return implode('|', [
@@ -237,18 +1052,18 @@ class PostPropertyToBuffer implements ShouldQueue
         ]);
     }
 
-    /**
-     * Reuse the video the previous attempt rendered, when there is one and it
-     * is still on S3 and it is for the same subject. Otherwise render.
-     *
-     * A Buffer-side 504 used to restart the job at media_generation and pay for
-     * a second FFmpeg render: on 2026-08-15 property 263 was rendered twice two
-     * minutes apart (issues #1060, #1062), orphaning the first file in S3. The
-     * render is the most expensive part of the job and depends on nothing
-     * Buffer returns, so a retry has no reason to repeat it.
-     *
-     * @param  \Closure(): string  $build
-     */
+       
+                                                                              
+                                                                       
+      
+                                                                                
+                                                                                
+                                                                               
+                                                                          
+                                                             
+      
+                                         
+       
     private function reuseOrBuild(BufferPost $post, \Closure $build): string
     {
         $previous = $this->previousAttempt;
@@ -269,13 +1084,13 @@ class PostPropertyToBuffer implements ShouldQueue
         return $build();
     }
 
-    /**
-     * Send the batch, minus any channel Buffer already posted on a previous
-     * attempt.
-     *
-     * @param  array<int, array<string, mixed>>  $posts
-     * @return array<int, array{channelId: string, postId: ?string, error: ?string}>
-     */
+       
+                                                                            
+               
+      
+                                                       
+                                                                                    
+       
     private function postBatch(
         BufferService $buffer,
         BufferAccount $account,
@@ -305,16 +1120,16 @@ class PostPropertyToBuffer implements ShouldQueue
         return $results;
     }
 
-    /**
-     * Ask Buffer which of these channels it already has a post for, when the
-     * previous attempt died somewhere Buffer might have acted on it.
-     *
-     * Only a previous attempt that reached `buffer_api` can have left one
-     * behind, so every other retry skips the request entirely.
-     *
-     * @param  array<int, array<string, mixed>>  $posts
-     * @return array<string, string>
-     */
+       
+                                                                             
+                                                                     
+      
+                                                                          
+                                                               
+      
+                                                       
+                                    
+       
     private function alreadyPostedChannels(
         BufferService $buffer,
         BufferAccount $account,
@@ -337,9 +1152,9 @@ class PostPropertyToBuffer implements ShouldQueue
                 $since,
             );
         } catch (\Throwable $e) {
-            // A safety net, not a gate. If Buffer cannot answer, post anyway:
-            // a duplicate is visible and removable, a silently skipped day is
-            // neither.
+                                                                              
+                                                                              
+                       
             Log::warning('PostPropertyToBuffer: could not reconcile the previous attempt', [
                 'buffer_post_id' => $bufferPost->id,
                 'error' => $e->getMessage(),
@@ -358,12 +1173,12 @@ class PostPropertyToBuffer implements ShouldQueue
         return $found;
     }
 
-    /**
-     * @param  bool  $deferReport  True when this save is not the last word on the
-     *                             post — either the caller is about to rethrow
-     *                             and hand the queue another attempt, or it
-     *                             files the issue itself straight after.
-     */
+       
+                                                                                  
+                                                                               
+                                                                            
+                                                                         
+       
     private function markFailed(
         BufferPost $post,
         string $reason,
@@ -382,13 +1197,13 @@ class PostPropertyToBuffer implements ShouldQueue
         $post->deferFailureReport = false;
     }
 
-    /**
-     * Posts one auction lot as a reel.
-     *
-     * Reuses buildFromSources rather than the Property video path: an auction's
-     * photos are a bare list of URLs, which is exactly what that method takes,
-     * and it is already the route the Seratus Art and Jasa Drone posts use.
-     */
+       
+                                       
+      
+                                                                                
+                                                                               
+                                                                            
+       
     protected function handleLelang(
         BufferPost $bufferPost,
         BufferAccount $account,
@@ -399,8 +1214,8 @@ class PostPropertyToBuffer implements ShouldQueue
         $selector = app(AuctionSelector::class);
         $hasRemoteResults = collect($bufferPost->channel_results ?? [])->contains(fn ($result) => filled($result['postId'] ?? null));
         if ($bufferPost->auction_id && ($hasRemoteResults || ($this->previousAttempt['stage'] ?? null) === 'buffer_api')) {
-            // A partially successful request belongs to its original lot/version.
-            // Never relabel its remote IDs as another lot during a retry.
+                                                                                  
+                                                                          
             $auction = Auction::find($bufferPost->auction_id);
             if (! $auction?->canBePostedToSocialMedia() || $bufferPost->auction_review_fingerprint !== $auction->social_review_fingerprint) {
                 $bufferPost->forceFill(['status' => BufferPost::STATUS_HELD, 'processing_stage' => 'approval_hold',
@@ -427,7 +1242,7 @@ class PostPropertyToBuffer implements ShouldQueue
 
         $reviewFingerprint = $auction->social_review_fingerprint;
         if ($bufferPost->auction_id !== $auction->id || $bufferPost->auction_review_fingerprint !== $reviewFingerprint) {
-            // A retry selecting a different lot/version must not reuse the old render.
+                                                                                       
             $bufferPost->video_s3_key = null;
         }
         $bufferPost->fill([
@@ -450,9 +1265,9 @@ class PostPropertyToBuffer implements ShouldQueue
             $bufferPost->processing_stage = 'buffer_api';
             $bufferPost->save();
 
-            // Video generation can take several minutes. Re-check the complete
-            // publishing boundary before making any Buffer API request: an
-            // admin or sync may disable, archive or reprice the lot meanwhile.
+                                                                               
+                                                                           
+                                                                               
             $auction = Auction::find($auction->id);
             if (! $auction || ! $auction->canBePostedToSocialMedia()) {
                 $bufferPost->forceFill([
@@ -521,15 +1336,15 @@ class PostPropertyToBuffer implements ShouldQueue
 
             throw new \RuntimeException(implode(' | ', $errors) ?: 'createPost returned no ids');
         } catch (\Throwable $e) {
-            // Lelang used to swallow every Buffer failure here, so a transient
+                                                                               
             if ($e instanceof AuctionPostingNotApproved) {
                 $bufferPost->fill(['status' => BufferPost::STATUS_HELD, 'processing_stage' => 'approval_hold', 'error_message' => $e->getMessage()])->save();
 
                 return;
             }
-            // outage became a permanent lost slot after attempt one. Keep the
-            // same retry contract as the other posting paths and only report
-            // after the queue has exhausted its budget.
+                                                                              
+                                                                             
+                                                        
             $this->markFailed($bufferPost, $e->getMessage(), deferReport: true);
             Log::warning('PostPropertyToBuffer: failed (lelang)', [
                 'buffer_account_id' => $account->id,
@@ -546,7 +1361,7 @@ class PostPropertyToBuffer implements ShouldQueue
     private function stopForQuota(BufferPost $post, \Throwable $exception): bool
     {
         if ($exception instanceof BufferQuotaPaused) {
-            return true; // Local hold, not another upstream failure/incident.
+            return true;                                                      
         }
         if (BufferRateLimit::isQuotaError($exception->getMessage())) {
             $post->reportFailure();

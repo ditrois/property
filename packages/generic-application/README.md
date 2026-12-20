@@ -1,31 +1,21 @@
-# Generic synthetic application slice
+# Generic property application component
 
-MIT applies to the first-party generic code; retain the separate dependency and
-font notices in `THIRD_PARTY_NOTICES.md`, `notices/`, and `resources/fonts/`.
+Shared source for a synthetic public module and a separately assembled private
+application. This component alone is not a complete operating website or a
+deployment artifact. Its README does not grant publication/deployment authority.
 
-This CLI-only test application is not the private production runtime. It includes
-27 resource definitions and six generic custom pages; the tests exercise roles,
-forms, local media, signed stored-file previews, ledger/export boundaries, slot
-planning, and duplicate-safe synthetic channel outcomes. The fixture job supports
-the reviewed auction branch, not every operating content mode. The synthetic
-recurring runner is not the private task catalogue or a production scheduler.
+Operator policy, account routing, private adapters, ledgers, media, credentials
+and operational schedules remain separate. Missing configuration fails closed.
+`build/boot.php` and `build/fixture-private-hooks.php` are CLI-only synthetic test
+harnesses, not operating service providers. They never register production
+credentials or posting destinations. The operating bootstrap must not load them.
 
-Public-slice CI checks do not replace the full private application's separately
-recorded local tests. Never add the private runtime archive, owner decisions,
-account manifests, active ledgers, private media or production configuration here.
-`full_application` and `production_ready` must remain false in the scope manifest.
+The common Composer/npm manifests use one reviewed lock set. Complete-application
+development commands require the separate application bootstrap. Isolated builds
+install dependencies with plugins and install scripts disabled; no worker,
+scheduler, migration or integration is started by dependency installation.
 
-Dependencies are installed separately. Application execution must use the
-provided isolated bootstrap and synthetic state, never a normal production server
-or a live credential. There is intentionally no production web entry point.
-
-## Neutral runtime boundary
-
-The canonical UI/command source uses typed private-adapter hooks and neutral
-policy lookups. Operator selectors, record lookup values, adapter bindings,
-backend implementations and operational schedule configuration are not included.
-`build/fixtures/runtime-policy.json` is generated synthetic test data only.
-Missing private configuration fails closed. Hosted CI tests the public slice
-and boundary regressions, not positive private operating flows or live posting.
-The separate combined-application local suite/restore is not hosted public CI.
-No deploy/merge/activation is authorized by this module.
+Generic source retains the MIT license and dependency/font attributions provided
+with this component. Private inputs do not inherit a publication permission.
+Local candidate tests are not hosted CI, a production-backup check or a release
+approval. See the build scope for the exact reviewed source inventory.

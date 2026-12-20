@@ -6,13 +6,14 @@ use App\Models\BufferAccount;
 use App\Models\BufferPost;
 use App\Models\Property;
 use App\Models\ReadyVideoDelivery;
+use App\Services\BufferPropertyDailyPool;
 use App\Services\BufferPropertySelector;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
 class VideoBudget
 {
-    /** Reservations count until proven not sent. Multi-channel occurrences count once per account. */
+                                                                                                      
     public function reservations(BufferAccount $account, ?int $except = null): Collection
     {
         return ReadyVideoDelivery::where('buffer_account_id', $account->id)
@@ -74,12 +75,13 @@ class VideoBudget
 
     public function assertAvailable(BufferAccount $account, array $propertyIds, string $occurrence): void
     {
+        app(BufferPropertyDailyPool::class)->assertAvailable($account, $propertyIds);
         if ($this->dailyFull($account, $occurrence)) {
             throw new \DomainException('Batas posting harian akun telah tercapai.');
         }
         $sameOccurrence = $this->reservations($account)->where('occurrence_key', $occurrence)->isNotEmpty();
         if ($sameOccurrence) {
-            return; // Another channel of this same occurrence already reserved the property budget.
+            return;                                                                                 
         }
         $counts = $this->counts($account);
         foreach (Property::whereKey($propertyIds)->get() as $property) {

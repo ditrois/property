@@ -49,8 +49,8 @@ class LelangGoIdService
         $response = Http::timeout($this->timeout)
             ->connectTimeout($this->connectTimeout)
             ->retry($this->retryTimes, $this->retryBaseDelayMs, function ($exception) {
-
-
+                                                                                     
+                                                          
                 return $exception instanceof ConnectionException;
             }, throw: false)
             ->acceptJson()
@@ -59,18 +59,18 @@ class LelangGoIdService
 
         if ($response->failed()) {
             throw new \RuntimeException(
-                'auction.fixture.invalid fetch failed (page '.$page.'): HTTP '.$response->status()
+                'lelang.go.id fetch failed (page '.$page.'): HTTP '.$response->status()
             );
         }
 
         return $this->normaliseEnvelope($response);
     }
 
-    /**
-     * Fetch the full detail payload for a single lot by its lotLelangId.
-     * Returns the unwrapped `data` object from /api/v1/landing-page/info/{id},
-     * or null on upstream failure.
-     */
+       
+                                                                         
+                                                                               
+                                   
+       
     public function fetchDetail(string $lotLelangId): ?array
     {
         $response = Http::timeout($this->timeout)
@@ -83,7 +83,7 @@ class LelangGoIdService
             ->get($this->baseUrl.'/api/v1/landing-page/info/'.$lotLelangId);
 
         if ($response->failed()) {
-            Log::warning('auction.fixture.invalid detail fetch failed', [
+            Log::warning('lelang.go.id detail fetch failed', [
                 'lot_lelang_id' => $lotLelangId,
                 'status' => $response->status(),
             ]);
@@ -121,7 +121,7 @@ class LelangGoIdService
             }
 
             if ($page >= $this->maxPages) {
-                Log::warning('auction.fixture.invalid sync hit max_pages safety stop', [
+                Log::warning('lelang.go.id sync hit max_pages safety stop', [
                     'page' => $page,
                     'max_pages' => $this->maxPages,
                 ]);
@@ -134,8 +134,8 @@ class LelangGoIdService
 
     public function mapToAuctionAttributes(array $item): array
     {
-
-
+                                                                                      
+                                                                           
         $externalId = $this->pickFirst($item, ['id', 'lotLelangId', 'uuid', 'lot_id', 'idlot', 'lot_uuid'])
             ?: $this->fallbackExternalId($item);
 
@@ -144,6 +144,7 @@ class LelangGoIdService
 
         $category = $this->pickFirst($item, ['nama_kategori', 'namakategori', 'kategori', 'category']);
 
+                                                                                   
         $province = $this->pickFirst($item, ['provinsi', 'nama_provinsi', 'province']);
         $kota = $this->pickFirst($item, ['namaLokasi', 'kota', 'kabupaten', 'nama_kota', 'nama_kabupaten', 'kabupaten_kota']);
         $kecamatan = $this->pickFirst($item, ['kecamatan', 'nama_kecamatan']);
@@ -165,11 +166,13 @@ class LelangGoIdService
 
         $photos = $this->extractPhotos($item);
 
+                                                            
         $lotLelangId = $this->pickFirst($item, ['lotLelangId', 'lot_lelang_id', 'idlot']);
         $unitKerjaId = $this->pickFirst($item, ['unitKerjaId', 'unit_kerja_id', 'kpknl_id']);
 
-
-
+                                                                             
+                                                                             
+                                                                           
         $kodeLot = $this->pickFirst($item, ['kodeLot', 'kode_lot']);
 
         $content = $item['content'] ?? null;
@@ -191,18 +194,19 @@ class LelangGoIdService
         $buktiKepemilikan = is_array($firstBarang) ? ($firstBarang['buktiKepemilikan'] ?? null) : null;
         $buktiKepemilikanNo = is_array($firstBarang) ? ($firstBarang['buktiKepemilikanNo'] ?? null) : null;
         $buktiKepemilikanTgl = $this->parseDate(is_array($firstBarang) ? ($firstBarang['buktiKepemilikanTgl'] ?? null) : null);
-
-
-
-
-
-
-
-
-
+                                                                                
+                                                                                   
+                                                                                 
+                                                                                 
+                                                                                
+          
+                                                                                   
+                                                                                   
+                                                                
         $luas = $this->totalParcelArea($barangs);
 
-
+                                                                         
+                                                                           
         $alamatFromDetail = is_array($firstBarang) ? ($firstBarang['alamat'] ?? null) : null;
         if ($alamatFromDetail) {
             $alamat = $alamatFromDetail;
@@ -300,18 +304,18 @@ class LelangGoIdService
         return hash('sha256', json_encode($item, JSON_UNESCAPED_UNICODE));
     }
 
-    /**
-     * The lot's total area in m², summed across its parcels.
-     *
-     * Only the area aggregates. The certificate, address and object type stay with
-     * the first parcel, because each of those describes one parcel rather than the
-     * lot.
-     *
-     * Returns null rather than 0 when nothing reports an area: a zero would be
-     * divided into a per-are rate.
-     *
-     * @param  mixed  $barangs
-     */
+       
+                                                             
+      
+                                                                                   
+                                                                                   
+           
+      
+                                                                               
+                                   
+      
+                              
+       
     public function totalParcelArea($barangs): ?float
     {
         if (! is_array($barangs)) {
@@ -343,16 +347,16 @@ class LelangGoIdService
         }
     }
 
-    /**
-     * The absolute upstream photo URLs a raw payload lists.
-     *
-     * Public so MirrorAuctionPhotos can recover photos the sync dropped: a photo
-     * that could not be mirrored is deliberately not stored, and `source_payload` is
-     * the only remaining record of it.
-     *
-     * @param  mixed  $payload
-     * @return array<int, string>
-     */
+       
+                                                            
+      
+                                                                                 
+                                                                                     
+                                       
+      
+                              
+                                 
+       
     public function photoUrlsFromPayload($payload): array
     {
         if (is_string($payload)) {
@@ -374,6 +378,7 @@ class LelangGoIdService
             return [];
         }
 
+                                                       
         usort($candidates, function ($a, $b) {
             $ac = is_array($a) ? (int) ($a['iscover'] ?? 0) : 0;
             $bc = is_array($b) ? (int) ($b['iscover'] ?? 0) : 0;
@@ -406,21 +411,22 @@ class LelangGoIdService
         return array_values(array_unique(array_filter($urls)));
     }
 
-    /**
-     * Turn an API-returned photo path (e.g. /uploads/photo_barang/2026/02/12/x.jpg)
-     * into a working CDN URL. The serving host is file.auction.fixture.invalid and the
-     * path is rooted at /lelang/ — both differ from what the API returns.
-     */
+       
+                                                                                    
+                                                                            
+                                                                          
+       
     public function absolutisePhotoUrl(string $url): string
     {
         if (preg_match('#^https?://#i', $url)) {
             return $url;
         }
-        $base = rtrim((string) config('lelang.photo_base_url', 'https://file.auction.fixture.invalid'), '/');
+        $base = rtrim((string) config('lelang.photo_base_url', 'https://file.lelang.go.id'), '/');
         $rootPath = '/'.trim((string) config('lelang.photo_base_path', '/lelang'), '/');
         $path = '/'.ltrim($url, '/');
 
-
+                                                                                
+                                                                            
         if (str_starts_with($path, '/uploads/')) {
             $path = $rootPath.substr($path, strlen('/uploads'));
         } elseif (! str_starts_with($path, $rootPath.'/')) {
@@ -437,8 +443,8 @@ class LelangGoIdService
                 'lelang.user_agent',
                 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
             ),
-            'Referer' => (string) config('lelang.referer', 'https://auction.fixture.invalid/'),
-            'Origin' => (string) config('lelang.origin', 'https://auction.fixture.invalid'),
+            'Referer' => (string) config('lelang.referer', 'https://lelang.go.id/'),
+            'Origin' => (string) config('lelang.origin', 'https://lelang.go.id'),
             'Accept-Language' => 'id-ID,id;q=0.9,en;q=0.8',
         ];
     }

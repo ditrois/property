@@ -6,7 +6,7 @@ use App\Models\BufferAccount;
 use App\Models\Property;
 use App\Models\ReadyVideo;
 use App\Models\ReadyVideoCampaign;
-use App\BuildSafe\FixtureBufferTransport as BufferService;
+use App\Services\BufferService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -40,7 +40,7 @@ class VideoEligibility
             && ! ($service === 'facebook' && ($channel['type'] ?? '') === 'group');
     }
 
-    /** Form selection only: preserve existing rows/captions; never activate or submit. */
+                                                                                          
     public function allTargets(array $existing = []): array
     {
         $targets = array_filter($existing, fn ($target) => filled($target['buffer_account_id'] ?? null)

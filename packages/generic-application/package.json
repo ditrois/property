@@ -1,7 +1,5 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "private": true,
-  "type": "module",
   "bin": {
     "deviproperty-cli": "bin/api-cli.mjs"
   },
@@ -16,5 +14,13 @@
     "tailwindcss": "^4.0.0",
     "vite": "^8.3.7"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "api": "node bin/api-cli.mjs",
+    "build": "vite build",
+    "dev": "vite",
+    "test:cli": "node --test bin/api-cli.test.mjs"
+  },
+  "type": "module"
 }

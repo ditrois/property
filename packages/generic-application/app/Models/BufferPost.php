@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Jobs\ReconcileAuctionSocialQueue;
-use App\BuildSafe\FixturePostingFailureReporter as PostingFailureReporter;
+use App\Services\PostingFailureReporter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,16 +23,16 @@ class BufferPost extends Model
 
     public const STATUS_DELETED = 'deleted';
 
-    /**
-     * Set by a caller that is going to report this failure itself, so the
-     * `saved` hook below stays quiet for this save.
-     *
-     * A queued post is marked failed once per attempt, and issue #1100 was
-     * filed on attempt 1 of 3 — six minutes before PostPropertyToBuffer had
-     * finished trying. A Buffer wobble that the next attempt rides out is not
-     * news, and the issue it leaves behind is a false alarm nobody closes.
-     * Not persisted; it describes this save, not the row.
-     */
+       
+                                                                          
+                                                    
+      
+                                                                           
+                                                                            
+                                                                              
+                                                                           
+                                                          
+       
     public bool $deferFailureReport = false;
 
     protected $fillable = [
@@ -85,7 +85,7 @@ class BufferPost extends Model
         return $this->hasOne(BufferPostSlot::class);
     }
 
-    /** Hold only untouched work. Never rewrite an earlier attempt/result. */
+                                                                             
     public function holdUnstartedForInactiveAccount(): void
     {
         static::query()->whereKey($this->id)
@@ -198,13 +198,13 @@ class BufferPost extends Model
         return 'property';
     }
 
-    /**
-     * File the GitHub issue for this post's current failure.
-     *
-     * Public because the terminal failure of a queued job is announced by the
-     * job's `failed()` hook, not by a save — by then the row already says
-     * `failed` and there is no transition left for the hook below to see.
-     */
+       
+                                                             
+      
+                                                                              
+                                                                          
+                                                                          
+       
     public function reportFailure(): void
     {
         app(PostingFailureReporter::class)->report(
@@ -225,19 +225,19 @@ class BufferPost extends Model
         );
     }
 
-    /**
-     * A post that ends in `failed` is a post that did not happen, and nothing was
-     * watching the table. Reported from the model rather than from each job so
-     * every path — property, other product, lelang, present and future — is
-     * covered by one hook.
-     */
+       
+                                                                                  
+                                                                               
+                                                                            
+                           
+       
     protected static function booted(): void
     {
         static::saved(function (self $post): void {
             if ($post->auction_id && ($post->wasChanged(['channel_results', 'processing_stage']) || $post->wasRecentlyCreated)) {
                 $auction = Auction::withTrashed()->find($post->auction_id);
                 if ($auction && (! $auction->canBePostedToSocialMedia() || $post->auction_review_fingerprint !== $auction->social_review_fingerprint)) {
-                    // Do not rely on second-resolution updated_at comparisons for a late result.
+                                                                                                 
                     Auction::withTrashed()->whereKey($auction->id)->update(['social_cleanup_status' => 'pending', 'social_cleanup_checked_at' => null]);
                     if (config('queue.default') !== 'sync') {
                         ReconcileAuctionSocialQueue::dispatch($post->auction_id)->afterCommit();
@@ -248,12 +248,12 @@ class BufferPost extends Model
                 return;
             }
 
-            // Another attempt is coming, or the caller reports this itself.
+                                                                            
             if ($post->deferFailureReport) {
                 return;
             }
 
-            // Only on the transition into `failed`, not on every later touch.
+                                                                              
             if (! $post->wasChanged('status') && ! $post->wasRecentlyCreated) {
                 return;
             }

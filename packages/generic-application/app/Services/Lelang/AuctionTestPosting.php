@@ -4,13 +4,13 @@ namespace App\Services\Lelang;
 
 use App\Models\BufferAccount;
 use App\Models\BufferPost;
-use App\BuildSafe\FixtureBufferTransport as BufferService;
+use App\Services\BufferService;
 use DomainException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
-/** A test render can be submitted once per destination unless Buffer explicitly rejects it. */
+                                                                                               
 class AuctionTestPosting
 {
     public function __construct(private AuctionSocialApproval $approval, private BufferService $buffer) {}
@@ -47,8 +47,8 @@ class AuctionTestPosting
                     throw new DomainException('Channel sudah berubah sejak pengiriman pertama. Pulihkan pilihan semula untuk mengulang channel yang gagal.');
                 }
                 if (! $row) {
-                    // Older partial sends have no render key. Do not re-send a
-                    // slot if its existing history may already contain a post.
+                                                                               
+                                                                               
                     $legacy = (clone $history)->whereNull('manual_auction_test_key')
                         ->whereNull('video_s3_key')->where('other_product_kind', BufferAccount::PRODUCT_LELANG)
                         ->where('auction_review_fingerprint', $account->test_auction_review_fingerprint)
@@ -89,15 +89,15 @@ class AuctionTestPosting
                     ]);
                     $row->forceFill(['manual_auction_test_key' => $key]);
                 }
-                // Commit the claim before the remote call. A crash after this
-                // save leaves these destinations held, never eligible for retry.
+                                                                              
+                                                                                 
                 $row->fill(['processing_stage' => 'buffer_api', 'channel_results' => $results])->save();
 
                 $batch = array_values(array_filter($posts, fn (array $post): bool => in_array($post['channelId'], $retry, true)));
                 try {
                     $response = $this->buffer->createPostBatch($account, $batch, manualAuctionTest: true);
                 } catch (Throwable) {
-                    $response = []; // A missing response is not a rejection.
+                    $response = [];                                          
                 }
                 foreach ($results as &$result) {
                     if (! in_array($result['channelId'], $retry, true)) {
@@ -142,7 +142,7 @@ class AuctionTestPosting
 
     private function key(BufferAccount $account): string
     {
-        // The renderer generates a unique object key for each new video.
+                                                                         
         return hash('sha256', json_encode([
             $account->id,
             $account->test_auction_id,

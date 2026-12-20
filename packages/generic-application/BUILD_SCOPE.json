@@ -1,4 +1,5 @@
 {
+  "ancestor_commit": "f0f0b76f96212f2e1774a5b2e6bf0d76c57826cc",
   "excluded_capabilities": [
     "all_staff_resources",
     "scheduler_full_branch_and_integration_parity",
@@ -13,7 +14,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "9e1d08612747295c2a33b7f428f36d262fec720e513831a889f6981038e0d971"
+      "sha256": "c9bec402273c3960f67a4e6377c76cad4f5faa6231c167b7e277d2dd7dbcf5f7"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -40,6 +41,10 @@
       "sha256": "6636e977a95d6995edc12151f9e12d307050fc8376c1ab021389838d7281f81f"
     },
     {
+      "path": "app/BuildSafe/Exports/FixtureRumah123IssueBody.php",
+      "sha256": "02b692e0bc77f6c4535e021123739497991e8d7136b545ea23dd99f73cc9921f"
+    },
+    {
       "path": "app/BuildSafe/Exports/Rumah123Register.php",
       "sha256": "6bc34da5752779aa20f371ab209cecb3c2c444e2b520331ec3034f559667837e"
     },
@@ -49,7 +54,7 @@
     },
     {
       "path": "app/BuildSafe/FixtureAuctionCaption.php",
-      "sha256": "646de771c079a04b4764982577e7e4de20d4153c7facadcb9e5a11da6af5cde9"
+      "sha256": "bef0f0b947cba1cc7a67ffd23256bce1537fbc2265a5817bd8a0506dc8842cbc"
     },
     {
       "path": "app/BuildSafe/FixtureAuctionVideoBuilder.php",
@@ -294,6 +299,10 @@
     {
       "path": "app/Contracts/PublicMediaDefaults.php",
       "sha256": "7846139d3564c46beda6ad681330c95a20aac63f2972de85492c0fed0bb3dd1b"
+    },
+    {
+      "path": "app/Contracts/Rumah123IssueBody.php",
+      "sha256": "f318ef0993033e65dc9cdf65fa973e0abb76f50a109c5f22d0f3a0be5762317d"
     },
     {
       "path": "app/Contracts/StaffGuidance.php",
@@ -1049,7 +1058,7 @@
     },
     {
       "path": "app/Http/Controllers/Api/LelangIngestController.php",
-      "sha256": "6e0ee86fb83f26e431ade64065c63d28a974f7844739deb710be5f04dca21e75"
+      "sha256": "6ce384f0e78019e4f7f67aafe48d417334478ed991f08e4d00b93cd0593b6242"
     },
     {
       "path": "app/Http/Controllers/Api/ResourceApiController.php",
@@ -1073,7 +1082,7 @@
     },
     {
       "path": "app/Http/Controllers/MarketplaceLedgerExportController.php",
-      "sha256": "0cdf5a93f3e3a633a353b8c15328b5775af083079868e904d8422240e2fb4de4"
+      "sha256": "6a9e525e006c6a7ea23334c8d6ee4228466820f4a6f0acd6ca3e974820ad3aee"
     },
     {
       "path": "app/Http/Controllers/Oauth/RumahpostOAuthController.php",
@@ -1113,11 +1122,11 @@
     },
     {
       "path": "app/Http/Middleware/EnsureLelangIngestToken.php",
-      "sha256": "f81daf479b785fcc472eddbe5909a20f433511fa27778124dee7d91dc9416f29"
+      "sha256": "ddb8ed8327f912ef436e71dfbf2615e39e9941dd572c4e947b77de22b08ab001"
     },
     {
       "path": "app/Jobs/GenerateRumah123Export.php",
-      "sha256": "bff18bf24b273515ed38c22453d66f29d95d23f778cf0f4215b46238b3a779ef"
+      "sha256": "b0716e18ed1dd5b4cf14f255b0269405963211885121e6d578e0d1a8081ddd25"
     },
     {
       "path": "app/Jobs/InspectReadyVideo.php",
@@ -1129,7 +1138,7 @@
     },
     {
       "path": "app/Jobs/PostPropertyToBuffer.php",
-      "sha256": "2fb367d2e16f15e4685bb2f698e7687693a62185358b4b3a864809621e7544b2"
+      "sha256": "2763810b96e232a3e7195b9ffc2d33b2cf35cf0640f3b3dd41f0be4190847648"
     },
     {
       "path": "app/Jobs/ReconcileAuctionSocialQueue.php",
@@ -1137,11 +1146,11 @@
     },
     {
       "path": "app/Jobs/SendReadyVideo.php",
-      "sha256": "a6083cbfbb4592825e6711246d8ba26530ed2ecec32ce1c4d46631c8836e789e"
+      "sha256": "e5624017b73a1bd2f38d5e98ac3b4f3f90c8b038232c4fb0d87cc9f02488d019"
     },
     {
       "path": "app/Jobs/SyncAuctionsJob.php",
-      "sha256": "6b36db667dab2d3f0e6deb4cbf5e1481ea26b6ba18dd6e8b47d44753f9c69cef"
+      "sha256": "de734dd7ff1676e375ac47612ed317f02821cf9ccb893067e1c385509e9fb74d"
     },
     {
       "path": "app/Jobs/SyncPropertiesToRumahpost.php",
@@ -1177,11 +1186,11 @@
     },
     {
       "path": "app/Models/BufferAccount.php",
-      "sha256": "1a02937e220572e25e51de02f00744aa5db085c5bbbeaa6ef4ba30093cdc59eb"
+      "sha256": "6438202f9d31fcef176b2cc07faf3d93dfa6f34542e243804ea3c8b2fc03121a"
     },
     {
       "path": "app/Models/BufferPost.php",
-      "sha256": "8a8b5b51e298420d64956df448ae8a249569fab5af10129d671f3f2a28e5ad19"
+      "sha256": "746c917f6ced7cb5e8df4fb913a4fbf889d4368d174596b2a338f7f14b5ad6c0"
     },
     {
       "path": "app/Models/BufferPostSlot.php",
@@ -1297,7 +1306,7 @@
     },
     {
       "path": "app/Services/AuctionSyncService.php",
-      "sha256": "9db9d037f551bcb788dcf47955b6ab5eac559d9f96c0dd2756f52be202c8def3"
+      "sha256": "0e753ab73f8697ea784c384c1bf4dc23ef2eaf4609783c67eb8a9e47cbb45ef0"
     },
     {
       "path": "app/Services/BufferCaptionBuilder.php",
@@ -1309,11 +1318,15 @@
     },
     {
       "path": "app/Services/BufferGeneratedVideoRetention.php",
-      "sha256": "f58ae2cad66d5e7353b4cacb03786bad433dfd9892bfc45612a6cbb26ce9cb5e"
+      "sha256": "4777c5126400fdf549c4f483e5286fef063d914912d0e8245045d7876daaad94"
+    },
+    {
+      "path": "app/Services/BufferPropertyDailyPool.php",
+      "sha256": "a2825c0357a69a369c27d33c8189a4b494e1404ce912699be9abff4b1b13c3a3"
     },
     {
       "path": "app/Services/BufferPropertySelector.php",
-      "sha256": "9331bfec5b6fbe21a6eba309b67826845e19e1a1dd354819c7d6c15b6864a4ac"
+      "sha256": "7607700616398738c92eab2194c90a61aee4d1cbfcd67dbe7339290fb475a69f"
     },
     {
       "path": "app/Services/BufferQuotaGuard.php",
@@ -1345,11 +1358,11 @@
     },
     {
       "path": "app/Services/Lelang/AuctionSocialQueue.php",
-      "sha256": "cc5be41983c37b3632e2432a394fe14c93316a9617125647d8937064666e2589"
+      "sha256": "eca00c4e5fe2a39577af7b9486d036e62e5c2b44cf3de7ecaea42120618f50d8"
     },
     {
       "path": "app/Services/Lelang/AuctionTestPosting.php",
-      "sha256": "6142443f85f93c9dc1cc0c598a4da7f18f3eb11e90955cc06f88ce199e5ca71c"
+      "sha256": "f6022a2eb04c074393d73fc3ca3af39bc121441ade7e69fee371a64ba9e9a79a"
     },
     {
       "path": "app/Services/Lelang/LelangContact.php",
@@ -1365,11 +1378,11 @@
     },
     {
       "path": "app/Services/LelangGoIdService.php",
-      "sha256": "6a67e30515b68c9c7743ec90122604e9b07a4a68f4aa31f30868e746a5008a2f"
+      "sha256": "2dcc9de1e5f4ce242c62769cbdc55a66f6f9c1e1fe5587a27d384583d6c265a8"
     },
     {
       "path": "app/Services/LelangPhotoMirror.php",
-      "sha256": "e76e4eb0e15986410fae66556443cef62d340acc92b55e554f52b23c6c50c0c6"
+      "sha256": "4146f8ff3cd5cfd015e0bc744cbd5fed05c87aa3c57dcd57de7ce4273b23ea0d"
     },
     {
       "path": "app/Services/OtherProducts/OtherProductMediaResolver.php",
@@ -1385,7 +1398,7 @@
     },
     {
       "path": "app/Services/ReadyVideos/VideoBudget.php",
-      "sha256": "7e927c7fff8694433d46ade39e706a904b05c238a5096686b5b5e5912fbe4143"
+      "sha256": "d60455a8a9607428624eabbc34cac532b514b6edb37c254dd84adbe5bc26c9cc"
     },
     {
       "path": "app/Services/ReadyVideos/VideoCampaigns.php",
@@ -1393,7 +1406,7 @@
     },
     {
       "path": "app/Services/ReadyVideos/VideoEligibility.php",
-      "sha256": "a6f41f9b6592464a79348240c2d39bed028d50857d43301995261ddbe040f13b"
+      "sha256": "10895c7cd2a53791e46580fbfacef6d6ae3f660e07d2c3a303b121be98c6b3eb"
     },
     {
       "path": "app/Services/ReadyVideos/VideoSchedule.php",
@@ -1449,7 +1462,7 @@
     },
     {
       "path": "app/Services/Rumahpost/RumahpostVocabulary.php",
-      "sha256": "682497cb8b22dfd4d5d0906a83c66cb87b7fb794492a5334f96fe55a9b03476d"
+      "sha256": "f959afb4dbf08302a5471c49c44122d9f82e27cdff01ac9ac9bfad9a1d49cf63"
     },
     {
       "path": "app/Services/SocialMediaPostMirror.php",
@@ -1481,7 +1494,7 @@
     },
     {
       "path": "app/Support/PropertyImagePreview.php",
-      "sha256": "06252c4983af5eb1e1d2990c49c15ab9d2990c6781014b94c8ad53237718ec5d"
+      "sha256": "3babb123cd429c11f500662e9a80ebc3320fb45e0abdbfa75595dce1e7298f6a"
     },
     {
       "path": "app/Support/PropertyPrimaryImage.php",
@@ -1545,7 +1558,7 @@
     },
     {
       "path": "build/boot.php",
-      "sha256": "e2fa7de911ea224e4a279b0d98a7fdd9eb1137ca2c51f5133495277c6a8ea3d5"
+      "sha256": "1d587be0509357573f045d843416ab577a3d49ffc715aaa23f38b93a0c7f7aec"
     },
     {
       "path": "build/build-assets.mjs",
@@ -1569,7 +1582,7 @@
     },
     {
       "path": "build/fixtures/private-hook-types.json",
-      "sha256": "92a4abf7317c58a20f09f5e6e84d575dbc60f99090d2ff656dbaad5ef4ab6275"
+      "sha256": "c82e42c37c150f0500472cceba25e46749c39c8813f2f6b91fa632fc1817714a"
     },
     {
       "path": "build/fixtures/recurring-issues/admin.json",
@@ -1589,11 +1602,11 @@
     },
     {
       "path": "build/fixtures/runtime-policy.json",
-      "sha256": "7e570130c07a991f337ec8ea20d38476883b3dadbc3972c529098221d0a1c8eb"
+      "sha256": "4c71f6301c839ea331c55f07b6a90e73a4856c76eb034c34bb21c6fdc2a6d5c5"
     },
     {
       "path": "build/integration-check.php",
-      "sha256": "77f45f7f71b0042cd8dcd9b4166dc2b6d254eaba58b18d548778fa1fdafa20e3"
+      "sha256": "dd9a7f4fde8e14a0b6bc147cb80ca741a704806044b69de278c847e6926ad78c"
     },
     {
       "path": "build/inventory-api-check.php",
@@ -1653,11 +1666,11 @@
     },
     {
       "path": "composer.json",
-      "sha256": "30d030084c6f8a97f61bb3346469f94c774e9d542aa88125707a7c399a5f04dd"
+      "sha256": "a6e596b4b1627056999187d6187c800031d2d6f34bac3699f4c1a81d01a65c13"
     },
     {
       "path": "composer.lock",
-      "sha256": "87bf39649d6df0551508a1b3dafa096590843d5ee2d6e8503ba01011ceb98ee2"
+      "sha256": "3c276e73dfb5751e6e8d726e5162bead910616e972520f5970a08176baccdb80"
     },
     {
       "path": "config/runtime_private.php",
@@ -1697,11 +1710,11 @@
     },
     {
       "path": "package-lock.json",
-      "sha256": "e636bfcb65e61b352925e98991fb1ccd32b579fda49ad78c92abd119c5943a12"
+      "sha256": "f018b0d181d4e28e6c45206c3c88b02fd31a53c95a25a5de6816f5dfeb2d3f3e"
     },
     {
       "path": "package.json",
-      "sha256": "7640e7234f5107cef0ef61306bba5f667c6c9ec34c150053f889fdacfc27c635"
+      "sha256": "3c184045cf466bad4d2662d450e69cc7f11e037321b008086c6d8178744ce772"
     },
     {
       "path": "public/catalogue/illustration.svg",

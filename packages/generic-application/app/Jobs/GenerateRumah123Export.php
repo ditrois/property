@@ -3,8 +3,8 @@
 namespace App\Jobs;
 
 use App\Models\Property;
-use App\BuildSafe\Exports\FixtureIssueCreator as GitHubIssueCreator;
-use App\BuildSafe\Exports\Rumah123UploadOutbox;
+use App\Services\GitHubIssueCreator;
+use App\Services\RecurringIssues\Rumah123UploadOutbox;
 use App\Services\Rumah123ExportBuilder;
 use Carbon\CarbonImmutable;
 use Illuminate\Bus\Queueable;
@@ -18,14 +18,14 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Build Rumah123 Mass Upload zip(s) and file a GitHub issue with the
- * download links assigned to the AI task operator (synthetic recipient).
- *
- * Two modes:
- *   - $propertyId = null → bulk: every Property where posted_on_rumah123_at IS NULL
- *   - $propertyId = N    → single property (used by the auto-publish trigger)
- */
+   
+                                                                     
+                                                                   
+  
+             
+                                                                                    
+                                                                              
+   
 class GenerateRumah123Export implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
@@ -63,8 +63,8 @@ class GenerateRumah123Export implements ShouldQueue
             try {
                 $zips = $builder->build($properties, $localBase, persistResolvedArea: false);
             } catch (ValidationException $exception) {
-                // Missing business facts block this export, not the Property
-                // save that may have dispatched it on a synchronous queue.
+                                                                             
+                                                                           
                 Log::warning('GenerateRumah123Export: blocked by incomplete source data', [
                     'property_ids' => $properties->pluck('id')->all(),
                     'errors' => $exception->errors(),
@@ -90,15 +90,15 @@ class GenerateRumah123Export implements ShouldQueue
         }
     }
 
-    /**
-     * @return Collection<int,Property>
-     */
+       
+                                       
+       
     protected function loadProperties()
     {
-        // Only Published properties ever make it into a Rumah123 export.
-        // The auto-trigger already enforces this on the create/update side;
-        // we repeat it here as a belt-and-braces guarantee for any path
-        // (bulk button, manual dispatch).
+                                                                         
+                                                                            
+                                                                        
+                                          
         $query = Property::query()
             ->where('status', 'Published')
             ->whereNull('posted_on_rumah123_at')
@@ -112,12 +112,12 @@ class GenerateRumah123Export implements ShouldQueue
         return $query->get();
     }
 
-    /**
-     * Upload each local zip to S3 under exports/rumah123/{date}/...
-     *
-     * @param  array<int, array{path:string, bytes:int, properties:int}>  $zips
-     * @return array<int, array{s3_path:string, bytes:int, properties:int}>
-     */
+       
+                                                                    
+      
+                                                                               
+                                                                           
+       
     protected function uploadZips(array $zips): array
     {
         $disk = media_disk('private');
@@ -141,9 +141,9 @@ class GenerateRumah123Export implements ShouldQueue
         return $out;
     }
 
-    /**
-     * @param  Collection<int,Property>  $properties
-     */
+       
+                                                    
+       
     protected function issueTitle($properties): string
     {
         if ($this->propertyId !== null && $properties->count() === 1) {
@@ -155,16 +155,13 @@ class GenerateRumah123Export implements ShouldQueue
         return "Upload {$properties->count()} properti ke Rumah123";
     }
 
-    /**
-     * @param  Collection<int,Property>  $properties
-     * @param  array<int, array{filename:string,url:string,bytes:int,properties:int}>  $files
-     */
+       
+                                                    
+                                                                                             
+       
     protected function issueBody($properties, array $files, \DateTimeInterface $expiresAt): string
     {
-        return json_encode([
-            'fixture' => true, 'property_ids' => $properties->pluck('id')->all(), 'files' => $files,
-            'expires_at' => $expiresAt->format(DATE_ATOM),
-        ], JSON_THROW_ON_ERROR);
+        return app(\App\Contracts\Rumah123IssueBody::class)->build($properties, $files, $expiresAt);
     }
 
     protected function cleanup(string $dir): void
