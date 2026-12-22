@@ -17,7 +17,7 @@ jobs:
     name: Build synthetic catalogue package
     if: >-
       github.event_name == 'pull_request' &&
-      github.repository == 'ditrois/property-code' &&
+      (github.repository == 'ditrois/property-code' || github.repository == 'ditrois/property') &&
       github.repository_id == '1494898489' &&
       github.event.pull_request.head.repo.id == 1494898489
     runs-on: ubuntu-24.04
@@ -86,7 +86,7 @@ jobs:
     name: Observe green main CI without deploy
     if: >-
       github.event_name == 'workflow_run' &&
-      github.repository == 'ditrois/property-code' &&
+      (github.repository == 'ditrois/property-code' || github.repository == 'ditrois/property') &&
       github.repository_id == '1494898489' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'main' &&
@@ -106,10 +106,12 @@ jobs:
           set -euo pipefail
           [[ "$UPSTREAM_RUN" =~ ^[1-9][0-9]*$ ]]
           [[ "$UPSTREAM_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
-          slug='ditrois/property-code'
-          run="$(gh api "repos/$slug/actions/runs/$UPSTREAM_RUN")"
-          jobs="$(gh api --paginate --slurp "repos/$slug/actions/runs/$UPSTREAM_RUN/attempts/$UPSTREAM_ATTEMPT/jobs?per_page=100")"
-          branch="$(gh api "repos/$slug/branches/main")"
+          api='repositories/1494898489'
+          repository="$(gh api "$api")"
+          jq -e '.id == 1494898489 and .owner.id == 101233630 and .private == false and .archived == false and (.full_name == "ditrois/property-code" or .full_name == "ditrois/property")' <<< "$repository" >/dev/null
+          run="$(gh api "$api/actions/runs/$UPSTREAM_RUN")"
+          jobs="$(gh api --paginate --slurp "$api/actions/runs/$UPSTREAM_RUN/attempts/$UPSTREAM_ATTEMPT/jobs?per_page=100")"
+          branch="$(gh api "$api/branches/main")"
           jq -e --arg id "$UPSTREAM_RUN" --arg attempt "$UPSTREAM_ATTEMPT" '
             (.id|tostring) == $id and (.run_attempt|tostring) == $attempt and
             .repository.id == 1494898489 and .head_repository.id == 1494898489 and
