@@ -138,7 +138,9 @@ jobs:
           LELANG_INGEST_ENDPOINT: https://property.ditrois.com
           LELANG_INGEST_BATCH_SIZE: "1"
           LELANG_PAYLOAD_PATH: ${{ inputs.local_payload_path != '' && inputs.local_payload_path || (inputs.staged_release_tag != '' && '.github/data/lelang-sync-payload.json.gz' || '') }}
-        run: node .github/scripts/ingest-staged-lelang.mjs
+        run: |
+          test -n "$LELANG_INGEST_TOKEN"
+          node .github/scripts/ingest-staged-lelang.mjs
 
       - name: Remove temporary private operating data
         if: always()

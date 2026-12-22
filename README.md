@@ -59,16 +59,20 @@ No real issues, social posts or provider requests are sent by these checks.
 
 ## Repository separation
 
-This public repository is the application and infrastructure implementation source.
-The private issue tracker and operating data retain repository ID `1078603133`.
-During cutover it is [ditrois/property](https://github.com/ditrois/property);
-its final name is `ditrois/property-private`. No submodule or duplicate active
-application checkout is required.
+- [ditrois/property](https://github.com/ditrois/property): the public application,
+  code review, CI, and deployment source (repository ID `1494898489`).
+- [ditrois/property-private](https://github.com/ditrois/property-private): private
+  issues, operating data, documents, and historical references (ID `1078603133`).
 
-The health-monitor implementation is public under `ops/monitor`. Its reusable
-workflow accepts only the fixed private tracker on `prod`, keeps SSH health
-credentials in that caller's protected environment, and writes alerts only to
-the verified private repository ID. The private caller is operational config,
-not a second application source or test/build pipeline. No public PR obtains
-private credentials. The existing Cloudflare clock can continue without a new
-token or broader permissions.
+The repositories link here without a submodule. Private operating values,
+credentials and data components are never published as application source.
+Historical issue/PR links using the previous private `property` name now belong
+under `property-private`; repository identity and issue numbers are preserved.
+
+There is only one application test/build/deployment pipeline. Two small private
+operational callers preserve the health-monitor clock and manual/local auction
+ingestion, while their implementation lives here under `ops/monitor`,
+`ops/ingest`, and reusable workflows. They are not duplicate application CI or
+deployment sources. The callers pin immutable public commits; SSH monitoring
+and ingestion secrets stay in the private repository. Public PRs cannot obtain
+them. Cloud fetching is not re-enabled, and no new token/App is required.
