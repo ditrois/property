@@ -69,10 +69,11 @@ credentials and data components are never published as application source.
 Historical issue/PR links using the previous private `property` name now belong
 under `property-private`; repository identity and issue numbers are preserved.
 
-There is only one application test/build/deployment pipeline. Two small private
-operational callers preserve the health-monitor clock and manual/local auction
-ingestion, while their implementation lives here under `ops/monitor`,
-`ops/ingest`, and reusable workflows. They are not duplicate application CI or
-deployment sources. The callers pin immutable public commits; SSH monitoring
-and ingestion secrets stay in the private repository. Public PRs cannot obtain
-them. Cloud fetching is not re-enabled, and no new token/App is required.
+There is only one application test/build/deployment pipeline. The private
+read-only monitoring wrapper owns its private credential binding and executes
+the immutable, hash-verified implementation under `ops/monitor`. Manual/local
+auction ingestion uses a private caller and a pinned public reusable workflow.
+They are not duplicate application CI or deployment sources. Monitoring and
+ingestion secrets remain private; public PRs cannot obtain them. Cloud fetching
+is not re-enabled. `ops/monitor/cron-fallback` contains the separate health clock;
+it resolves private identity before using canonical Actions workflow-ID routes.
