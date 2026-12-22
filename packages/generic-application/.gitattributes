@@ -1,0 +1,13 @@
+* text=auto eol=lf
+
+*.blade.php diff=html
+*.css diff=css
+*.html diff=html
+*.md diff=markdown
+*.php diff=php
+
+# Marketplace pages and scheduled planners read .github/data and .github/scripts.
+# Keep their runtime dependencies in release archives; exclude only CI workflows.
+/.github/workflows export-ignore
+CHANGELOG.md export-ignore
+.styleci.yml export-ignore

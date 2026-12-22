@@ -27,7 +27,10 @@ $root = dirname(__DIR__);
 $scratch = realpath($argv[1] ?? '');
 $public = realpath($argv[2] ?? '');
 verify($scratch !== false && $public !== false && $scratch !== $public, 'Use separate scratch and asset directories');
-foreach (['.env', '.git', 'runtime/private', 'app/PrivateRuntime', 'database/migrations', 'public/adminer.php'] as $excluded) {
+$scope = json_decode(file_get_contents($root.'/BUILD_SCOPE.json'), true, flags: JSON_THROW_ON_ERROR);
+$excludedPaths = ['.env', '.git', 'runtime/private', 'public/adminer.php'];
+if (($scope['full_application'] ?? false) !== true) $excludedPaths = array_merge($excludedPaths, ['app/PrivateRuntime', 'database/migrations']);
+foreach ($excludedPaths as $excluded) {
     verify(! file_exists($root.'/'.$excluded), 'Unexpected private input in package: '.$excluded);
 }
 require $root.'/vendor/autoload.php';

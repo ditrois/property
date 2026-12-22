@@ -93,7 +93,7 @@ return static function (string $scratch, string $public): Application {
     $app->afterBootstrapping(LoadConfiguration::class, static function (Application $app) use ($root, $scratch): void {
         $app->detectEnvironment(static fn (): string => 'testing');
         $app['config']->set([
-            'runtime_private' => json_decode(file_get_contents($root.'/build/fixtures/runtime-policy.json'), true, flags: JSON_THROW_ON_ERROR),
+            'runtime_private' => json_decode(file_get_contents($root.(is_file($root.'/runtime/config/operator.json') ? '/runtime/config/operator.json' : '/build/fixtures/runtime-policy.json')), true, flags: JSON_THROW_ON_ERROR),
             'app.env' => 'testing', 'app.debug' => false, 'app.url' => 'http://localhost',
             'app.key' => 'base64:'.base64_encode(random_bytes(32)),
             'auth.providers.users.model' => User::class, 'session.driver' => 'array', 'cache.default' => 'array',

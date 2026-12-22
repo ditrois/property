@@ -6,6 +6,14 @@ if [[ "${1:-}" != --inside ]]; then
     assets=$(realpath "$1")
     [[ -f "$assets/build/manifest.json" && "$assets" != "$root" && "$assets" != "$root/"* ]]
     php "$root/build/verify-source.php"
+    if php -r '$s=json_decode(file_get_contents($argv[1]),true,flags:JSON_THROW_ON_ERROR);exit(($s["full_application"]??false)===true?0:1);' "$root/BUILD_SCOPE.json"; then
+        assembly=$(mktemp -d /tmp/property-public-ci.XXXXXX)
+        trap 'rm -rf -- "$assembly"' EXIT
+        cp -a "$root/." "$assembly/"
+        php "$assembly/build/install-synthetic-runtime.php" --ci-assembly
+        sudo -n unshare --net --mount --propagation private -- /bin/bash "$assembly/build/ci-linux.sh" --inside "$(id -u)" "$(id -g)" "$assets"
+        exit
+    fi
     exec sudo -n unshare --net --mount --propagation private -- /bin/bash "$0" --inside "$(id -u)" "$(id -g)" "$assets"
 fi
 [[ $# == 4 && "$(id -u)" == 0 ]]
@@ -48,4 +56,13 @@ mkdir -p "$scratch/boundary-state"
 chown "$2:$3" "$scratch/boundary-state"
 boundary=$(sudo -n -u "#$2" -g "#$3" -- env -i PATH=/usr/local/bin:/usr/bin:/bin APP_ENV=testing     "$php_binary" -d memory_limit=512M -d disable_functions=exec,passthru,proc_open,popen,shell_exec,system     "$root/build/runtime-boundary-check.php" "$scratch/boundary-state" "$assets")
 printf '%s\n' "$boundary" | jq -e '.synthetic_profile_selectors == 12 and .synthetic_record_lookups == 4 and .private_defaults_present == false and .missing_config_fails_closed == true and .typed_container_alias_checked == true and .external_requests == 0 and .real_posts == 0 and .deployment_allowed == false'
+if [[ -f "$root/build/full-application-smoke.php" && -f "$root/runtime/config/operator.json" ]]; then
+    mkdir -p "$scratch/full-state"
+    chown "$2:$3" "$scratch/full-state"
+    full=$(sudo -n -u "#$2" -g "#$3" -- env -i PATH=/usr/local/bin:/usr/bin:/bin APP_ENV=testing \
+        "$php_binary" -d memory_limit=512M -d disable_functions=exec,passthru,proc_open,popen,shell_exec,system \
+        "$root/build/full-application-smoke.php" "$scratch/full-state" "$assets")
+    printf '%s\n' "$full"
+    printf '%s\n' "$full" | jq -e '.migrations == 138 and .schedules == 0 and .external_requests == 0 and .posts == 0 and .private_operator_input == false and (.statuses|length) == 4 and ([.statuses[]]|all(. == 200))'
+fi
 python3 "$root/build/audit-generated-assets.py" "$assets"
