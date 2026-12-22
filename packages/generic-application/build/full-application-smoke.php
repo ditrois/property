@@ -26,6 +26,19 @@ $app->useEnvironmentPath($state);
 $app->loadEnvironmentFrom('nonexistent-environment');
 $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
 $kernel->bootstrap();
+set_exception_handler(static function (Throwable $error): never {
+    fwrite(STDERR, get_class($error).': '.$error->getMessage().PHP_EOL);
+    exit(1);
+});
+// Public CI has no cloud account configuration. Exercise the real media code
+// against a local synthetic disk rather than inheriting the runtime's S3 disk.
+mkdir($state.'/storage/media', 0700, true);
+$app['config']->set([
+    'filesystems.default' => 'public',
+    'filesystems.disks.public' => ['driver' => 'local', 'root' => $state.'/storage/media', 'url' => 'http://localhost/storage', 'throw' => true],
+    'filesystems.disks.local' => ['driver' => 'local', 'root' => $state.'/storage/media', 'throw' => true],
+    'media.public_disk' => 'public', 'media.private_disk' => 'local', 'media.derivative_disk' => 'public',
+]);
 Illuminate\Support\Facades\Http::preventStrayRequests();
 Illuminate\Support\Facades\Http::fake(static function (): never { throw new RuntimeException('Unexpected external HTTP attempt'); });
 Illuminate\Support\Facades\Process::preventStrayProcesses();
