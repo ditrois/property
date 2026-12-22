@@ -1,0 +1,1236 @@
+{
+  "schema": 2,
+  "traits": {
+    "C_01b3d43050a18b713fadbe29": {
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_032768388f32c13abc215e54": {
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "SELLER": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      }
+    },
+    "C_034d45a37ef66d7b862360c4": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_0ad7d2c1bbdf9a495353fb22": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_0e764b338b8d34ecd31f57b4": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_11ab47fe701889747fa6f7fb": {
+      "ANCHOR": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      },
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 5,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "REJECTED": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "SECOND_ANCHOR": {
+        "flags": 1,
+        "order": 4,
+        "type": "string"
+      },
+      "SELLER": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      }
+    },
+    "C_13254ba9a81e4479ddec3429": {
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "SELLER": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "SKIP": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      }
+    },
+    "C_13dde284c3d93a957924d424": {
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_14f43b3f5d252bc1b9cb246f": {
+      "EVIDENCE": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      },
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "PAIR": {
+        "flags": 1,
+        "order": 1,
+        "type": "array"
+      }
+    },
+    "C_1837ac1ba0e39e185b136948": {
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "SELLER": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      }
+    },
+    "C_187c838690fcdea0f92c8bfc": {
+      "EVIDENCE": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      },
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "PAIR": {
+        "flags": 1,
+        "order": 1,
+        "type": "array"
+      }
+    },
+    "C_1da88247a9be8d35bc6143c4": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "PAIRS": {
+        "flags": 1,
+        "order": 1,
+        "type": "array"
+      }
+    },
+    "C_23e0cda18e1efef08a6ce1b9": {
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "SELLER": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "SKIP": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      }
+    },
+    "C_2649adb7d6ed6b7dabf43ac9": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_27602869b3b75a8b9edb06a3": {
+      "INTAKE_REPOSITORIES": {
+        "flags": 4,
+        "order": 0,
+        "type": "array"
+      }
+    },
+    "C_2a8080258db6b21757a8a2cd": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_2c0d25aaf68814ba2584e5e5": {
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 7,
+        "type": "string"
+      },
+      "DELETED": {
+        "flags": 1,
+        "order": 3,
+        "type": "array"
+      },
+      "GROUP": {
+        "flags": 1,
+        "order": 6,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "NI": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "PAKYAN": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "RECOVERED": {
+        "flags": 1,
+        "order": 5,
+        "type": "string"
+      },
+      "REFERENCE": {
+        "flags": 1,
+        "order": 4,
+        "type": "string"
+      }
+    },
+    "C_2ceca0e1edf428b128d772f3": {
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "RESERVATION": {
+        "flags": 1,
+        "order": 2,
+        "type": "array"
+      }
+    },
+    "C_2e77d1d548f59b9c6263847e": {
+      "ANCHOR": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      },
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 4,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "REJECTED": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "SELLER": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      }
+    },
+    "C_2f4e04d164a62d1c28f2f704": {
+      "EVIDENCE": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      },
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "PAIR": {
+        "flags": 1,
+        "order": 1,
+        "type": "array"
+      }
+    },
+    "C_3a2d52af875f19655e7c93a2": {
+      "ASSIGNMENTS": {
+        "flags": 1,
+        "order": 6,
+        "type": "array"
+      },
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 4,
+        "type": "string"
+      },
+      "ERSA": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "NI": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "PAIRS": {
+        "flags": 1,
+        "order": 5,
+        "type": "array"
+      },
+      "PAK": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      }
+    },
+    "C_42d80757ea0d288e69197028": {
+      "MAX_BYTES": {
+        "flags": 1,
+        "order": 0,
+        "type": "int"
+      }
+    },
+    "C_4bc770522faae3e1d2161961": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_4bcd08d5f6cf0c55c49001d6": {
+      "PROFILES": {
+        "flags": 1,
+        "order": 0,
+        "type": "array"
+      }
+    },
+    "C_53269aa2a9efe32f4244623a": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_5546be0cfceb17c473b04d9f": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_5d682b4714afc2875596b0b4": {
+      "DELETED": {
+        "flags": 1,
+        "order": 2,
+        "type": "array"
+      },
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 4,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "REJECTED_C": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      },
+      "SELLER": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      }
+    },
+    "C_6836eaf1c21eb205fdd89209": {
+      "ANCHOR": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 5,
+        "type": "string"
+      },
+      "DELETED": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "REJECTED": {
+        "flags": 1,
+        "order": 4,
+        "type": "string"
+      },
+      "SELLER": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      }
+    },
+    "C_6ef4d500c06e78f283334f37": {
+      "EVIDENCE": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      },
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "PAIR": {
+        "flags": 1,
+        "order": 1,
+        "type": "array"
+      }
+    },
+    "C_7239233a9bf2dda0562c2d34": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_75585e7a0a892a91274c948c": {
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 4,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "NI": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "ORIGINAL": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      },
+      "PAK": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      }
+    },
+    "C_7961cac7e5232593b90e191f": {
+      "BUYER": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 4,
+        "type": "string"
+      },
+      "ITEM": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "SELLER": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      }
+    },
+    "C_81ecbfef80e4d6fe4175aa64": {
+      "PROFILES": {
+        "flags": 1,
+        "order": 2,
+        "type": "array"
+      },
+      "SERATUS_TASK": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "TASK": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_8315f8b6e659ea2b6fe2bdeb": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_8aab24d22c6be2439b1be670": {
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "SELLER": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      }
+    },
+    "C_8b39cfc55b3256d76eee9063": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_8e0805e7480452886b88cde0": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_9048d0cedd0dd1c425e2a9b0": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_9b9635bdc0aaac4d15f801c7": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_a093a8bb0fdbe65979624d34": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_a87c632faffa9b4f6f0e2c00": {
+      "AUTHORIZATION_GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "AUTHORIZATION_POLICY_VERSION": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_b2c6d948dc2810f6cca0790e": {
+      "ANCHOR": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      },
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 5,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "REJECTED": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "SECOND_ANCHOR": {
+        "flags": 1,
+        "order": 4,
+        "type": "string"
+      },
+      "SELLER": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      }
+    },
+    "C_beab7e73513f64002e6f9d84": {
+      "ANCHORS": {
+        "flags": 1,
+        "order": 2,
+        "type": "array"
+      },
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "SELLER": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      }
+    },
+    "C_c21e5463dcdebfa1c6e68c86": {
+      "ASSIGNMENTS": {
+        "flags": 1,
+        "order": 5,
+        "type": "array"
+      },
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 4,
+        "type": "string"
+      },
+      "ERSA": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "NI": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "PAK": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      }
+    },
+    "C_c51430e53707fc095cb86310": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_cd44d43b2924bdc5510edf7c": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_cf068a92ad848060a056b168": {
+      "ANCHOR_NI": {
+        "flags": 1,
+        "order": 6,
+        "type": "string"
+      },
+      "ARCHIVE_ERSA": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      },
+      "ARCHIVE_PAKYAN": {
+        "flags": 1,
+        "order": 5,
+        "type": "string"
+      },
+      "CANONICAL_ERSA": {
+        "flags": 1,
+        "order": 4,
+        "type": "string"
+      },
+      "ERSA": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 8,
+        "type": "string"
+      },
+      "NI": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "PAKYAN": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "SKIP_NI": {
+        "flags": 1,
+        "order": 7,
+        "type": "string"
+      }
+    },
+    "C_cf1e235be17fcc263c31b9b4": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_cf7e09875b0f99550f3db01a": {
+      "TASKS": {
+        "flags": 1,
+        "order": 0,
+        "type": "array"
+      }
+    },
+    "C_d0afa2337c79d93b17d19846": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_d348fdfbf8fda256b1491c1b": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_d6891222f00cf836a4e438de": {
+      "ANCHOR": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      },
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 4,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "REJECTED": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "SELLER": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      }
+    },
+    "C_d8611d21b9e866e90697e9ab": {
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "SELLER": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      }
+    },
+    "C_d9b936e65d72b078bb1f610e": {
+      "ASSIGNMENTS": {
+        "flags": 1,
+        "order": 5,
+        "type": "array"
+      },
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 4,
+        "type": "string"
+      },
+      "ERSA": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "NI": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "PAK": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      }
+    },
+    "C_de9b12ffab746206e6b69cfe": {
+      "MAX_BYTES": {
+        "flags": 1,
+        "order": 0,
+        "type": "int"
+      }
+    },
+    "C_e1f2eb4175ca8947cffc46a1": {
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "SELLER": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      }
+    },
+    "C_e212b195c28b07e8b62d60c2": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_e30731d8f09905c1384e0b95": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_e7f790b113d997abd2ba4dd8": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_eafaf2f3949010c5d772dd42": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_eb509d6955368179604a19f7": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_ee208f0bcc08617b8f6add23": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_ee8f2f36f15f9250084ab337": {
+      "EVIDENCE": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      },
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "PAIR": {
+        "flags": 1,
+        "order": 1,
+        "type": "array"
+      }
+    },
+    "C_efdfd4d958f9b411bb3f0aeb": {
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 5,
+        "type": "string"
+      },
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 6,
+        "type": "string"
+      },
+      "KEYS": {
+        "flags": 1,
+        "order": 2,
+        "type": "array"
+      },
+      "NI": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "PAIRS": {
+        "flags": 1,
+        "order": 3,
+        "type": "array"
+      },
+      "PAK": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "PAK_ITEM": {
+        "flags": 1,
+        "order": 4,
+        "type": "string"
+      },
+      "TIME_REPAIR": {
+        "flags": 1,
+        "order": 7,
+        "type": "string"
+      }
+    },
+    "C_f37ab36d51d1e536f74b52d2": {
+      "BUYER": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 5,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "PAIRS": {
+        "flags": 1,
+        "order": 4,
+        "type": "array"
+      },
+      "SELLER": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "SKIP": {
+        "flags": 1,
+        "order": 3,
+        "type": "string"
+      }
+    },
+    "C_fbbdbb065f2899b562a8921e": {
+      "REPOSITORY_ID": {
+        "flags": 1,
+        "order": 0,
+        "type": "int"
+      }
+    },
+    "C_fc6b72a9ef93201ee9c5bf16": {
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      }
+    },
+    "C_fdc2bcef683d56c0a7bc81a6": {
+      "AUTHORITY": {
+        "flags": 1,
+        "order": 4,
+        "type": "string"
+      },
+      "BUYER": {
+        "flags": 1,
+        "order": 2,
+        "type": "string"
+      },
+      "GUIDANCE": {
+        "flags": 1,
+        "order": 5,
+        "type": "string"
+      },
+      "ITEMS": {
+        "flags": 1,
+        "order": 3,
+        "type": "array"
+      },
+      "KEY": {
+        "flags": 1,
+        "order": 0,
+        "type": "string"
+      },
+      "SELLER": {
+        "flags": 1,
+        "order": 1,
+        "type": "string"
+      }
+    }
+  }
+}

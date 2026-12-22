@@ -3,12 +3,13 @@ import {copyFileSync, mkdirSync, readFileSync, realpathSync, readdirSync} from '
 import {createRequire} from 'node:module';
 import {join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
+import {assetCssSources} from './asset-source-scope.mjs';
 
 const root = realpathSync(fileURLToPath(new URL('../', import.meta.url)));
 const output = realpathSync(process.argv[2]);
 if (readdirSync(output).length) throw Error('Use an empty generated-asset directory');
 const scope = JSON.parse(readFileSync(join(root, 'BUILD_SCOPE.json')));
-if (scope.publication_scope !== 'generic_synthetic_slice_only' || scope.full_application !== false) throw Error('Wrong source scope');
+const approvedCssSources = assetCssSources(scope, root);
 process.chdir(root);
 const dependencies = realpathSync(process.argv[3] || root);
 const dependencyRequire = createRequire(join(dependencies, 'package.json'));
@@ -22,7 +23,7 @@ const boundedScan = {
         if (!source.includes("@import 'tailwindcss';")) throw Error('Unknown CSS entry');
         return source.replace("@import 'tailwindcss';", "@import 'tailwindcss' source(none);")
             .replace(/^@source[^\n]+\n/gm, '')
-            .concat("\n@source '../views/**/*.blade.php';\n@source '../js/*.js';\n");
+            .concat("\n" + approvedCssSources.map(source => "@source " + JSON.stringify(source) + ";").join("\n") + "\n");
     },
 };
 await build({root, plugins: [boundedScan, laravel({input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/property-gallery.js'], refresh: false}), tailwindcss()],

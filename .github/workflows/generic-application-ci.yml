@@ -1,4 +1,4 @@
-name: Generic application slice CI
+name: Public application CI
 
 'on':
   pull_request:
@@ -39,6 +39,8 @@ jobs:
       - name: Verify the source and install locked public dependencies
         run: |
           php build/verify-source.php
+          php -n build/verify-source.test.php
+          node --test build/asset-source-scope.test.mjs build/runtime-data-reader.test.cjs
           composer validate --strict --no-plugins --no-scripts
           composer audit --locked --no-plugins --no-scripts
           composer install --no-plugins --no-scripts --no-interaction --prefer-dist --no-progress
