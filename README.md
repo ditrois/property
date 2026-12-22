@@ -56,3 +56,19 @@ The generic module's asset builder writes only to a supplied empty directory;
 `build/ci-linux.sh` runs on Linux with networking isolated and source read-only.
 State is synthetic in-memory SQLite, temporary local storage and fake transports.
 No real issues, social posts or provider requests are sent by these checks.
+
+## Repository separation
+
+This public repository is the application and infrastructure implementation source.
+The private issue tracker and operating data retain repository ID `1078603133`.
+During cutover it is [ditrois/property](https://github.com/ditrois/property);
+its final name is `ditrois/property-private`. No submodule or duplicate active
+application checkout is required.
+
+The health-monitor implementation is public under `ops/monitor`. Its reusable
+workflow accepts only the fixed private tracker on `prod`, keeps SSH health
+credentials in that caller's protected environment, and writes alerts only to
+the verified private repository ID. The private caller is operational config,
+not a second application source or test/build pipeline. No public PR obtains
+private credentials. The existing Cloudflare clock can continue without a new
+token or broader permissions.
