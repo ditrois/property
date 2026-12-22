@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "purpose": "Record bounded exception locations without changing any admission, retry, signing or transport rule",
+  "changes": {
+    "public_runtime_delivery.py": [
+      ["from release_format import canonical,digest,regular,require", "from release_format import canonical,digest,regular,require\nfrom issuer_failure_diagnostics import failure_summary"],
+      ["self.journal.advance(key,state,'held',{'failed_stage':state,'error_type':type(error).__name__})", "self.journal.advance(key,state,'held',{'failed_stage':state,'error_type':type(error).__name__,'failure':failure_summary(error)})"]
+    ],
+    "public_runtime_issuer_service.py": [
+      ["from release_delivery import private_directory,private_file", "from release_delivery import private_directory,private_file\nfrom issuer_failure_diagnostics import failure_summary"],
+      ["'release_delivery.py','release_delivery_transport.py','release_format.py'", "'release_delivery.py','release_delivery_transport.py','issuer_failure_diagnostics.py','release_format.py'"],
+      ["'error_type':type(error).__name__,'deployment_allowed':False}", "'error_type':type(error).__name__,'failure':failure_summary(error),'deployment_allowed':False}"]
+    ]
+  }
+}

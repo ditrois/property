@@ -1,79 +1,57 @@
-# Property generic code and synthetic application checks
+# Property application
 
-The generic code in this public repository is MIT licensed. Dependency and
-asset licenses remain separate; see `THIRD_PARTY_NOTICES.md` in the generic module.
-This is **not** the complete operating Property website or a production release.
-Private policies, account routing, operating ledgers, credentials, original media,
-operator-specific backend implementations and the original private history are not included.
+Public application code, pull requests and GitHub-hosted synthetic CI live in
+[ditrois/property](https://github.com/ditrois/property) (repository ID `1494898489`).
+Private issues, operating data, configuration, independent validation fixtures
+and historical documents live in
+[ditrois/property-private](https://github.com/ditrois/property-private)
+(ID `1078603133`). The repositories link directly, without a submodule.
 
-## Two independent checks
+## Code and operating-data boundary
 
-- The root catalogue preview remains a read-only synthetic application.
-  Its existing hosted CI and offline list/detail checks remain intact.
-- `packages/generic-application` contains reviewed generic UI and command source,
-  resource forms, six registered generic staff pages, synthetic scheduler/Buffer
-  adapters, local media and signed-preview checks. Its hosted CI installs locked
-  public dependencies, builds assets, then blocks networking for execution.
-- The canonical source also includes neutral hooks for operational pages and
-  commands. Their private backends, actual selector values, record lookup values
-  and operational schedule configuration are deliberately absent. Positive private
-  operating flows are not registered or claimed as hosted public coverage.
+`packages/generic-application` is the reviewed generic Laravel application.
+The root catalogue is a separate small synthetic preview. Public CI uses
+synthetic data and no production credentials. Public CI alone is not proof of a
+successful live deployment or delivery through a third-party provider.
 
-The synthetic adapters do not implement private operating policy. Passing public
-CI does **not** prove that the complete private application was built or that
-live schedules and third-party delivery work. Combined-application local tests
-and restore results are separate from hosted public CI.
+The live build combines this public source with the approved private data-only
+component. Actual account routing, schedules, contacts, policies, credentials and
+operating records are not public defaults. The private active tree is not a
+second application checkout or deployment source. Its pre-cleanup code and
+history remain in its archive tag and historical branches.
 
-## Runtime/configuration boundary
+## Automatic release pipeline
 
-Profile selectors and property lookups are neutral typed policy keys, not real
-operator defaults. `build/fixtures/runtime-policy.json` contains generated
-synthetic values only. Missing private settings fail closed. Synthetic hooks
-retain original container-binding identity and cannot silently select a backend.
+A permanent controller on the CI server observes protected public `main`,
+requires green hosted CI, assembles the approved inputs and runs the complete
+application, browser, automation and controller tests. It independently restores
+the package in isolated containers before the separate issuer may sign it.
+Signing and SSH keys stay outside jobs. No Mac or manual approval is needed.
 
-## Shared implementation alignment
+The receiving server validates source identity, checksums and fresh evidence,
+enforces a single writer and takes a verified offsite backup before applying a
+release. The old application CI/deployment path is disabled. A held attempt is
+never automatically reset or replayed; a later release needs a new reviewed
+public commit. [Failure diagnostics](ops/release/README.md) record bounded source
+locations without logging messages, tokens or local variables.
 
-The reviewed local composition no longer replaces the 28 aligned shared paths
-with operational copies. The common implementation and lock set are used by
-both profiles; test transports are selected only by the CLI fixture bootstrap.
-The operational Rumah123 issue runbook stays behind a typed contract in the
-private component. Trusted ingest repository/branch/workflow and actual profile,
-record, pool membership and schedule values are private configuration, not
-public defaults. Private positive flows still require their private component.
+## Separate operational callers
 
-## CI boundary
+The private repository retains two small callers: the existing read-only health
+monitor and manual/local auction ingestion. Their implementations are pinned to
+immutable public commits under `ops/monitor` and `ops/ingest`. Credentials remain
+private. They are not duplicate application CI or deployment pipelines.
+The Cloudflare health clock is under `ops/monitor/cron-fallback`; it is not an
+application, issue-task or social-posting scheduler.
 
-The private-build boundary workflow is unchanged. Its private job remains skipped
-on public PRs, and the isolation assertion checks that result. Public jobs use
-GitHub-hosted runners with read-only contents, no inherited secrets, OIDC,
-deployment environment, self-hosted access or artifact uploads.
-No deployment or production activation is authorized by these changes.
+Use `property-private` for historical issue/PR URLs formerly under the private
+`property` name. Original issue numbers, comments and history are retained;
+issues were not copied. Historical procedures must not be executed against the
+new public slug as if it were the private tracker.
 
-## Dependency retrieval versus execution
+## Licenses
 
-Install locked Composer/npm dependencies without plugins or package scripts.
-The generic module's asset builder writes only to a supplied empty directory;
-`build/ci-linux.sh` runs on Linux with networking isolated and source read-only.
-State is synthetic in-memory SQLite, temporary local storage and fake transports.
-No real issues, social posts or provider requests are sent by these checks.
-
-## Repository separation
-
-- [ditrois/property](https://github.com/ditrois/property): the public application,
-  code review, CI, and deployment source (repository ID `1494898489`).
-- [ditrois/property-private](https://github.com/ditrois/property-private): private
-  issues, operating data, documents, and historical references (ID `1078603133`).
-
-The repositories link here without a submodule. Private operating values,
-credentials and data components are never published as application source.
-Historical issue/PR links using the previous private `property` name now belong
-under `property-private`; repository identity and issue numbers are preserved.
-
-There is only one application test/build/deployment pipeline. The private
-read-only monitoring wrapper owns its private credential binding and executes
-the immutable, hash-verified implementation under `ops/monitor`. Manual/local
-auction ingestion uses a private caller and a pinned public reusable workflow.
-They are not duplicate application CI or deployment sources. Monitoring and
-ingestion secrets remain private; public PRs cannot obtain them. Cloud fetching
-is not re-enabled. `ops/monitor/cron-fallback` contains the separate health clock;
-it resolves private identity before using canonical Actions workflow-ID routes.
+The generic application is MIT licensed. Dependency and asset licenses remain
+separate; see [third-party notices](packages/generic-application/THIRD_PARTY_NOTICES.md).
+Private operating data, original media and credentials are not relicensed or
+published by this repository.
