@@ -45,3 +45,6 @@ jobs:
 
       - name: Test renamed health clock routing with synthetic requests only
         run: node --test ops/monitor/cron-fallback/worker.test.mjs
+
+      - name: Test bounded credential-free issuer diagnostics
+        run: python3 -m unittest discover -s ops/release -p 'test_*.py'
