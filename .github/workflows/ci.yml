@@ -32,3 +32,6 @@ jobs:
 
       - name: Test the catalogue with no network access
         run: sh scripts/source-preview-smoke-linux.sh
+
+      - name: Test fixed private alert routing with synthetic data only
+        run: node --test ops/monitor/property-health.test.mjs
