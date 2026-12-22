@@ -35,3 +35,6 @@ jobs:
 
       - name: Test fixed private alert routing with synthetic data only
         run: node --test ops/monitor/property-health.test.mjs
+
+      - name: Test the private ingestion data-only boundary without network access
+        run: python3 -B -m unittest discover -s ops/ingest -p 'test_*.py'

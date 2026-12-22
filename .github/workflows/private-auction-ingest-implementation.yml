@@ -1,0 +1,162 @@
+name: Private staged auction ingest implementation
+on:
+  workflow_call:
+    inputs:
+      code_ref:
+        type: string
+        required: true
+      preflight_only:
+        type: boolean
+        default: false
+      staged_release_tag:
+        type: string
+        default: ''
+      local_runner_label:
+        type: string
+        default: ''
+      local_payload_path:
+        type: string
+        default: ''
+    secrets:
+      LELANG_INGEST_TOKEN:
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: ingest-staged-lelang-implementation
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    if: github.repository_id == '1078603133' && github.event.repository.private == true && github.ref == 'refs/heads/prod' && (github.repository == 'ditrois/property' || github.repository == 'ditrois/property-private')
+    name: Ingest staged Bali auction payload
+    runs-on: ${{ inputs.local_runner_label != '' && inputs.local_runner_label || github.repository_id == '1078603133' && (github.repository == 'ditrois/property' || github.repository == 'ditrois/property-private') && github.event.repository.private == true && (github.event_name == 'push' && github.ref == 'refs/heads/prod' || (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.ref == 'refs/heads/prod') && 'ditrois-deploy-ovh' || 'ubuntu-slim' }}
+    # Local source-access runners retain their existing long-running ingest allowance.
+    timeout-minutes: ${{ inputs.local_runner_label != '' && 360 || 15 }}
+    steps:
+      - name: Validate caller and resolve immutable public implementation
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE_REF: ${{ inputs.code_ref }}
+          LOCAL_LABEL: ${{ inputs.local_runner_label }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1078603133
+          test "$GITHUB_REF" = refs/heads/prod
+          [[ "$CODE_REF" =~ ^[a-f0-9]{40}$ ]]
+          [[ -z "$LOCAL_LABEL" || "$LOCAL_LABEL" =~ ^[A-Za-z0-9_.-]{1,100}$ ]]
+          repository=$(gh api /repositories/1494898489 --jq 'if .id == 1494898489 and .owner.id == 101233630 and .private == false and .archived == false and (.full_name == "ditrois/property-code" or .full_name == "ditrois/property") then .full_name else error("Wrong code repository") end')
+          printf 'repository=%s\n' "$repository" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ${{ steps.source.outputs.repository }}
+          ref: ${{ inputs.code_ref }}
+          persist-credentials: false
+          sparse-checkout: |
+            ops/ingest
+            packages/generic-application/.github/scripts
+            packages/generic-application/resources/runtime-data.cjs
+          sparse-checkout-cone-mode: false
+      - name: Verify exact public code and data boundary regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PINNED'
+          import hashlib
+          from pathlib import Path
+          pins={"ops/ingest/auction-ingest-data.py": "33ada75b9f76df10160d44c41304de5c22756c9ecf778a3ab6632bc5dec6a8ef", "ops/ingest/keys.json": "480a039d5190e2be6bef581c3cbaed84c3fc3c2660ee3188b2cc65a22bf6e11e", "ops/ingest/test_auction_ingest_data.py": "d3a71cf0292aceb5e1fb43b25f4954b5e7c838133d75071ce4da89878cbe39b4", "packages/generic-application/.github/scripts/check-lelang-source-access.mjs": "2094cf6df247f804c8f460abb518a0e2ac084334540d48fc09fe93021230cf80", "packages/generic-application/.github/scripts/ingest-staged-lelang.mjs": "f60c63ddc4dabe8a4af57ebfbb448a35f7cd169031cd316a1b3f4620f2e810a7", "packages/generic-application/.github/scripts/lelang-source-catalogue.mjs": "1fbec71a0285a5ce00330ab80b87dd2d1d2d2b5721a7a99aab3965c32902a5fa", "packages/generic-application/resources/runtime-data.cjs": "0bda47da2c86978360abe3b87d58ee130b7e3870578c92adc9a45d6288bc5664"}
+          for name,pin in pins.items():
+              path=Path(name)
+              assert path.is_file() and not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest()==pin
+          PINNED
+          python3 -B -m unittest discover -s ops/ingest -p 'test_*.py'
+      - name: Prepare minimal private data without executing private code
+        id: data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ ]]
+          temporary=$(mktemp -d "$RUNNER_TEMP/lelang-private.XXXXXX")
+          printf 'temporary=%s\n' "$temporary" >> "$GITHUB_OUTPUT"
+          gh api /repositories/1078603133 > "$temporary/repository.json"
+          gh api "/repositories/1078603133/contents/components/property-runtime/manifest.json?ref=$GITHUB_SHA" --jq .content | python3 -c 'import sys,base64;sys.stdout.buffer.write(base64.b64decode(sys.stdin.buffer.read()))' > "$temporary/manifest.json"
+          blob=$(jq -er .archive_git_blob "$temporary/manifest.json")
+          [[ "$blob" =~ ^[a-f0-9]{40}$ ]]
+          gh api "/repositories/1078603133/git/blobs/$blob" --jq .content | python3 -c 'import sys,base64;sys.stdout.buffer.write(base64.b64decode(sys.stdin.buffer.read()))' > "$temporary/component.tar.gz"
+          python3 -B ops/ingest/auction-ingest-data.py --manifest "$temporary/manifest.json" --archive "$temporary/component.tar.gz" --repository "$temporary/repository.json" --keys ops/ingest/keys.json --module "$PWD/packages/generic-application"
+          printf 'created=true\n' >> "$GITHUB_OUTPUT"
+          mkdir -p packages/generic-application/.github/data
+      - name: Set up Node.js
+        if: ${{ inputs.local_runner_label == '' }}
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+
+      - name: Use local Node.js
+        if: ${{ inputs.local_runner_label != '' }}
+        run: node --version
+
+      - name: Check official source access only
+        working-directory: packages/generic-application
+        if: ${{ inputs.preflight_only == true }}
+        run: node .github/scripts/check-lelang-source-access.mjs
+
+      - name: Wait for production deployment
+        if: ${{ inputs.preflight_only != true && inputs.local_runner_label == '' }}
+        run: sleep 45
+
+      - name: Download staged source and media archive
+        if: ${{ inputs.preflight_only != true && inputs.staged_release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LELANG_STAGED_RELEASE_TAG: ${{ inputs.staged_release_tag }}
+        run: gh release download --repo "$GITHUB_REPOSITORY" --pattern lelang-sync-payload.json.gz --dir packages/generic-application/.github/data -- "$LELANG_STAGED_RELEASE_TAG"
+
+      - name: Download the default private staged payload
+        if: ${{ inputs.preflight_only != true && inputs.staged_release_tag == '' && inputs.local_payload_path == '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api -H 'Accept: application/vnd.github.raw+json' "/repositories/1078603133/contents/.github/data/lelang-sync-payload.json.gz.b64?ref=$GITHUB_SHA" > packages/generic-application/.github/data/lelang-sync-payload.json.gz.b64
+
+      - name: Ingest staged payload to production
+        working-directory: packages/generic-application
+        if: ${{ inputs.preflight_only != true }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          LELANG_INGEST_TOKEN: ${{ secrets.LELANG_INGEST_TOKEN }}
+          LELANG_INGEST_ENDPOINT: https://property.ditrois.com
+          LELANG_INGEST_BATCH_SIZE: "1"
+          LELANG_PAYLOAD_PATH: ${{ inputs.local_payload_path != '' && inputs.local_payload_path || (inputs.staged_release_tag != '' && '.github/data/lelang-sync-payload.json.gz' || '') }}
+        run: |
+          test -n "$LELANG_INGEST_TOKEN"
+          node .github/scripts/ingest-staged-lelang.mjs
+
+      - name: Remove temporary private operating data
+        if: always()
+        env:
+          TEMPORARY: ${{ steps.data.outputs.temporary }}
+          CREATED: ${{ steps.data.outputs.created }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$CREATED" = true ]; then
+            rm -f packages/generic-application/runtime/config/operator.json
+            rm -f packages/generic-application/.github/data/lelang-sync-payload.json.gz packages/generic-application/.github/data/lelang-sync-payload.json.gz.b64
+            rmdir packages/generic-application/runtime/config packages/generic-application/runtime || true
+            rmdir packages/generic-application/.github/data || true
+          fi
+          if [[ -n "$TEMPORARY" && "$TEMPORARY" == "$RUNNER_TEMP"/lelang-private.* ]]; then
+            rm -f "$TEMPORARY/repository.json" "$TEMPORARY/manifest.json" "$TEMPORARY/component.tar.gz"
+            rmdir "$TEMPORARY"
+          fi
