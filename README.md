@@ -32,7 +32,12 @@ The receiving server validates source identity, checksums and fresh evidence,
 enforces a single writer and takes a verified offsite backup before applying a
 release. The old application CI/deployment path is disabled. A held attempt is
 never automatically reset or replayed; a later release needs a new reviewed
-public commit. [Failure diagnostics](ops/release/README.md) record bounded source
+public commit. Private operating-data updates likewise need an approved,
+immutable component revision and a new public release commit, even when the
+application code is unchanged. Merge and CI success alone do not prove the new
+component is active: verify the composed package, isolated restore, receiver
+receipt and the active runtime data after deployment. Never reset a delivery
+reservation to re-send an old commit. [Failure diagnostics](ops/release/README.md) record bounded source
 locations without logging messages, tokens or local variables.
 
 ## Separate operational callers
