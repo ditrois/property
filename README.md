@@ -53,6 +53,22 @@ receipt and the active runtime data after deployment. Never reset a delivery
 reservation to re-send an old commit. [Failure diagnostics](ops/release/README.md) record bounded source
 locations without logging messages, tokens or local variables.
 
+## Stable task history and canonical issue routing
+
+Issue-generator destinations belong to approved private operating data, not the
+public CI fixture catalog. Use the current canonical issue tracker, never a
+historical code-repository alias whose issue feature may now be disabled.
+Changing the destination must preserve the stable task ID, scope/occurrence
+markers, schedule, assignee, previous-open guard and fixed Project estimate.
+
+An explicitly approved terminal `skipped/no-replay` archive preserves original
+POST claims and before/after evidence. It is not proof of issue creation or work
+completion, and it must never clear a claim to retry the old occurrence. Unknown
+POST outcomes remain documented as unknown. New legitimate occurrences still
+use the existing duplicate guard. Validate private data changes without enabling
+private CI or publishing operating data; release them through the existing
+isolated composition, restore and single-writer delivery pipeline.
+
 ## Separate operational callers
 
 The private repository retains two small callers: the existing read-only health
