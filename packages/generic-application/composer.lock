@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "eec745561775a9a04e80fb19e8c536ac",
+  "content-hash": "4b19a8a7c42890094187fc19820ead99",
   "packages": [
     {
       "name": "anourvalar/eloquent-serialize",
@@ -4435,40 +4435,43 @@
     },
     {
       "name": "openspout/openspout",
-      "version": "v4.32.0",
+      "version": "v5.16.2",
       "source": {
         "type": "git",
         "url": "https://github.com/openspout/openspout.git",
-        "reference": "41f045c1f632e1474e15d4c7bc3abcb4a153563d"
+        "reference": "bbda0e3b10d717aa4851e1a4a8402bae9b36e546"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/openspout/openspout/zipball/41f045c1f632e1474e15d4c7bc3abcb4a153563d",
-        "reference": "41f045c1f632e1474e15d4c7bc3abcb4a153563d",
+        "url": "https://api.github.com/repos/openspout/openspout/zipball/bbda0e3b10d717aa4851e1a4a8402bae9b36e546",
+        "reference": "bbda0e3b10d717aa4851e1a4a8402bae9b36e546",
         "shasum": ""
       },
       "require": {
         "ext-dom": "*",
-        "ext-fileinfo": "*",
         "ext-filter": "*",
         "ext-libxml": "*",
         "ext-xmlreader": "*",
         "ext-zip": "*",
-        "php": "~8.3.0 || ~8.4.0 || ~8.5.0"
+        "php": "~8.4.0 || ~8.5.0 || ~8.6.0"
       },
       "require-dev": {
+        "ext-fileinfo": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
         "ext-zlib": "*",
-        "friendsofphp/php-cs-fixer": "^3.86.0",
-        "infection/infection": "^0.31.2",
-        "phpbench/phpbench": "^1.4.1",
-        "phpstan/phpstan": "^2.1.22",
-        "phpstan/phpstan-phpunit": "^2.0.7",
-        "phpstan/phpstan-strict-rules": "^2.0.6",
-        "phpunit/phpunit": "^12.3.7"
+        "friendsofphp/php-cs-fixer": "^3.95.33",
+        "infection/infection": "^0.35.16",
+        "phpbench/phpbench": "^1.7.1",
+        "phpstan/phpstan": "^2.4.1",
+        "phpstan/phpstan-phpunit": "^2.1.11",
+        "phpstan/phpstan-strict-rules": "^2.1.3",
+        "phpunit/phpunit": "^13.5.5"
       },
       "suggest": {
         "ext-iconv": "To handle non UTF-8 CSV files (if \"php-mbstring\" is not already installed or is too limited)",
-        "ext-mbstring": "To handle non UTF-8 CSV files (if \"iconv\" is not already installed)"
+        "ext-mbstring": "To handle non UTF-8 CSV files (if \"iconv\" is not already installed)",
+        "ext-openssl": "To read and write password-protected XLSX files"
       },
       "type": "library",
       "extra": {
@@ -4487,8 +4490,8 @@
       ],
       "authors": [
         {
-          "email": "adrien@box.com",
-          "name": "Adrien Loison"
+          "name": "Adrien Loison",
+          "email": "adrien@box.com"
         }
       ],
       "description": "PHP Library to read and write spreadsheet files (CSV, XLSX and ODS), in a fast and scalable way",
@@ -4512,19 +4515,19 @@
       ],
       "support": {
         "issues": "https://github.com/openspout/openspout/issues",
-        "source": "https://github.com/openspout/openspout/tree/v4.32.0"
+        "source": "https://github.com/openspout/openspout/tree/v5.16.2"
       },
       "funding": [
         {
-          "type": "custom",
-          "url": "https://paypal.me/filippotessarotto"
+          "url": "https://paypal.me/filippotessarotto",
+          "type": "custom"
         },
         {
-          "type": "github",
-          "url": "https://github.com/Slamdunk"
+          "url": "https://github.com/Slamdunk",
+          "type": "github"
         }
       ],
-      "time": "2025-09-03T16:03:54+00:00"
+      "time": "2026-12-23T07:09:34+00:00"
     },
     {
       "name": "paragonie/constant_time_encoding",
@@ -14569,13 +14572,20 @@
       "time": "2026-11-15T13:41:13+00:00"
     }
   ],
-  "aliases": [],
+  "aliases": [
+    {
+      "package": "openspout/openspout",
+      "version": "5.16.2.0",
+      "alias": "4.33.0",
+      "alias_normalized": "4.33.0.0"
+    }
+  ],
   "minimum-stability": "stable",
   "stability-flags": {},
   "prefer-stable": true,
   "prefer-lowest": false,
   "platform": {
-    "php": "^8.2"
+    "php": "^8.4"
   },
   "platform-dev": {},
   "plugin-api-version": "2.6.0"
