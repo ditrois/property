@@ -20,6 +20,19 @@ operating records are not public defaults. The private active tree is not a
 second application checkout or deployment source. Its pre-cleanup code and
 history remain in its archive tag and historical branches.
 
+## CI ownership and runners
+
+Pull-request and push CI run only in this public repository, using standard
+GitHub-hosted Ubuntu runners (`ubuntu-24.04`). The workflow boundary policy and
+regression tests under `ops/ci` reject self-hosted CI jobs, unexpected workflow
+roles and repository-secret references in public CI.
+
+The private repository has no pull-request or push CI pipeline. Its health
+monitor and staged auction ingest remain operational callers, not CI. Private
+component integrity checks and complete application/restore validation remain
+inside the existing trusted, isolated release controller on the CI server;
+private data and production credentials are never moved into public CI jobs.
+
 ## Automatic release pipeline
 
 A permanent controller on the CI server observes protected public `main`,
