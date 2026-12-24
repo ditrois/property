@@ -6,6 +6,7 @@ use Closure;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
+use WeakReference;
 use ZipArchive;
 
 /** Owns only disposable download files, never the original storage objects. */
@@ -33,7 +34,10 @@ final class MediaDownloadArchive
             throw new HttpException(503, 'Unduhan ZIP lain sedang diproses. Coba lagi sebentar.', null, ['Retry-After' => '30']);
         }
         // Also cleans up on disconnect, fatal error, or a response never sent.
-        register_shutdown_function([$this, 'cleanup']);
+        $owner = WeakReference::create($this);
+        register_shutdown_function(static function () use ($owner): void {
+            $owner->get()?->cleanup();
+        });
 
         try {
             // Holding the exclusive lock proves no live download owns these.
@@ -173,6 +177,13 @@ final class MediaDownloadArchive
                 $this->lock = null;
             }
         }
+    }
+
+    public function __destruct()
+    {
+        // An abandoned, unsent response should not retain the download lock
+        // until request shutdown (also relevant to long-lived CLI callers).
+        $this->cleanup();
     }
 
     private function removeDirectory(string $directory): void

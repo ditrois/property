@@ -92,6 +92,13 @@ try {
     ob_end_clean();
     $assert(! file_exists($path) && glob($root.'/archive-*') === [], 'Response removes archive and releases workspace');
 
+    (static function () use ($root, $open): void {
+        $unsent = new MediaDownloadArchive($root);
+        $path = $unsent->build(['video.mp4' => 'media'], $open);
+        $response = new MediaArchiveResponse($unsent, $path, 'unsent.zip');
+    })();
+    $assert(glob($root.'/archive-*') === [], 'Abandoned response releases its files and lock without waiting for shutdown');
+
     $reject(fn () => (new MediaDownloadArchive($root))->build(['absent' => 'missing'], $open), 404);
     $reject(fn () => (new MediaDownloadArchive($root))->build(['too-large' => 'media'],
         fn () => ['size' => 1073741825, 'stream' => fopen($source, 'rb')]), 413);
