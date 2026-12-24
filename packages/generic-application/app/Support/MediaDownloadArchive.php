@@ -91,11 +91,23 @@ final class MediaDownloadArchive
                         if ((hrtime(true) - $started) > 60_000_000_000) {
                             throw new HttpException(503, 'Pembuatan ZIP terlalu lama. Unduh kategori lebih kecil.');
                         }
-                        $chunk = stream_copy_to_stream($input, $output, min(1048576, $size - $copied + 1));
-                        if ($chunk === false || ($chunk === 0 && ! feof($input))) {
+                        // fread updates EOF consistently on both regular and
+                        // remote streams; Linux stream_copy_to_stream fast paths
+                        // can return zero without updating the EOF flag.
+                        $chunk = fread($input, min(1048576, $size - $copied + 1));
+                        if ($chunk === false || ($chunk === '' && ! feof($input))) {
                             throw new RuntimeException('Media stream interrupted.');
                         }
-                        $copied += $chunk;
+                        $length = strlen($chunk);
+                        $offset = 0;
+                        while ($offset < $length) {
+                            $written = fwrite($output, substr($chunk, $offset));
+                            if ($written === false || $written === 0) {
+                                throw new RuntimeException('Cannot write staged media.');
+                            }
+                            $offset += $written;
+                        }
+                        $copied += $length;
                         if ($copied > $size) {
                             throw new RuntimeException('Media changed during download.');
                         }
