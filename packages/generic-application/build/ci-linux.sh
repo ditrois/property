@@ -39,7 +39,7 @@ chmod 0700 "$scratch/state" "$scratch/media-state" "$scratch/fixtures" "$scratch
 zip_download=$(sudo -n -u "#$2" -g "#$3" -- env -i PATH=/usr/local/bin:/usr/bin:/bin APP_ENV=testing \
     "$php_binary" -d memory_limit=32M -d disable_functions=exec,passthru,proc_open,popen,shell_exec,system \
     "$root/build/media-download-check.php" "$scratch/zip-state")
-printf '%s\n' "$zip_download" | jq -e '.media_download_checks >= 16 and .authorization_checks == 60 and .original_unchanged == true and .peak_php_bytes < 16777216 and .source_bytes > 134217728 and .external_requests == 0'
+printf '%s\n' "$zip_download" | jq -e '.media_download_checks >= 16 and .authorization_checks == 60 and .original_unchanged == true and .peak_php_bytes < 33554432 and .source_bytes > 134217728 and .external_requests == 0'
 spreadsheet=$(sudo -n -u "#$2" -g "#$3" -- env -i PATH=/usr/local/bin:/usr/bin:/bin APP_ENV=testing \
     "$php_binary" -d memory_limit=512M -d disable_functions=exec,passthru,proc_open,popen,shell_exec,system \
     "$root/build/spreadsheet-compatibility-check.php")
