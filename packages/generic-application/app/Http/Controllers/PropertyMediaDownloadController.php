@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\MediaArchiveResponse;
 use App\Models\Property;
 use App\Models\User;
+use App\Support\MediaDownloadArchive;
 use App\Support\MediaStorage;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use ZipArchive;
 
 class PropertyMediaDownloadController extends Controller
 {
@@ -76,7 +76,7 @@ class PropertyMediaDownloadController extends Controller
 
                 $path = parse_url($item, PHP_URL_PATH) ?: $item;
                 $ext = pathinfo($path, PATHINFO_EXTENSION);
-                $name = self::COLUMN_PREFIX[$column] . '-' . $index . ($ext ? '.' . $ext : '');
+                $name = self::COLUMN_PREFIX[$column].'-'.$index.($ext ? '.'.$ext : '');
                 $files[$name] = $item;
                 $index++;
             }
@@ -85,31 +85,22 @@ class PropertyMediaDownloadController extends Controller
         abort_if(empty($files), 404);
 
         $disk = media_disk(isset(self::PRIVATE_PREFIXES[$category]) ? 'private' : 'public');
-        $tmpPath = tempnam(sys_get_temp_dir(), 'property-media-');
+        $archive = new MediaDownloadArchive(storage_path('app/private/media-downloads'));
+        try {
+            $path = $archive->build($files, static function (string $key) use ($disk): ?array {
+                if (! $disk->exists($key)) {
+                    return null;
+                }
 
-        $zip = new ZipArchive;
-        $zip->open($tmpPath, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+                return ['size' => $disk->size($key), 'stream' => $disk->readStream($key)];
+            });
+            $zipName = Str::slug($property->title ?: 'property').'-'.$category.'.zip';
 
-        $added = 0;
-        foreach ($files as $name => $key) {
-            if ($disk->exists($key)) {
-                $zip->addFromString($name, $disk->get($key));
-                $added++;
-            }
+            return new MediaArchiveResponse($archive, $path, $zipName);
+        } catch (\Throwable $error) {
+            $archive->cleanup();
+            throw $error;
         }
-        $zip->close();
-
-        if ($added === 0) {
-            @unlink($tmpPath);
-            abort(404);
-        }
-
-        $zipName = Str::slug($property->title ?: 'property') . '-' . $category . '.zip';
-
-        return response()->download($tmpPath, $zipName, [
-            'Content-Type' => 'application/zip',
-            'Cache-Control' => 'private, no-store',
-        ])->deleteFileAfterSend(true);
     }
 
     /**

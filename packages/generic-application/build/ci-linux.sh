@@ -25,7 +25,7 @@ mount --rbind "$root" "$root"
 mount -o remount,bind,ro "$root"
 scratch=$(mktemp -d /tmp/property-generic-ci.XXXXXX)
 chmod 0755 "$scratch"
-mkdir -p "$scratch/state" "$scratch/media-state" "$scratch/fixtures"
+mkdir -p "$scratch/state" "$scratch/media-state" "$scratch/fixtures" "$scratch/zip-state"
 assets="$4"
 php_binary=$(command -v php)
 probe=$(realpath "$(command -v ffprobe)")
@@ -34,8 +34,12 @@ ffmpeg=$(realpath "$(command -v ffmpeg)")
     -t 0.4 -c:v libx264 -pix_fmt yuv420p -threads 1 -c:a aac -movflags +faststart "$scratch/fixtures/synthetic-valid.mp4"
 "$ffmpeg" -nostdin -v error -f lavfi -i color=c=red:s=320x480:r=25 \
     -t 0.4 -c:v mpeg4 -threads 1 -movflags +faststart "$scratch/fixtures/synthetic-unsupported.mp4"
-chown -R "$2:$3" "$scratch/state" "$scratch/media-state" "$scratch/fixtures" "$assets"
-chmod 0700 "$scratch/state" "$scratch/media-state" "$scratch/fixtures"
+chown -R "$2:$3" "$scratch/state" "$scratch/media-state" "$scratch/fixtures" "$scratch/zip-state" "$assets"
+chmod 0700 "$scratch/state" "$scratch/media-state" "$scratch/fixtures" "$scratch/zip-state"
+zip_download=$(sudo -n -u "#$2" -g "#$3" -- env -i PATH=/usr/local/bin:/usr/bin:/bin APP_ENV=testing \
+    "$php_binary" -d memory_limit=32M -d disable_functions=exec,passthru,proc_open,popen,shell_exec,system \
+    "$root/build/media-download-check.php" "$scratch/zip-state")
+printf '%s\n' "$zip_download" | jq -e '.media_download_checks >= 16 and .authorization_checks == 60 and .original_unchanged == true and .peak_php_bytes < 16777216 and .source_bytes > 134217728 and .external_requests == 0'
 spreadsheet=$(sudo -n -u "#$2" -g "#$3" -- env -i PATH=/usr/local/bin:/usr/bin:/bin APP_ENV=testing \
     "$php_binary" -d memory_limit=512M -d disable_functions=exec,passthru,proc_open,popen,shell_exec,system \
     "$root/build/spreadsheet-compatibility-check.php")
