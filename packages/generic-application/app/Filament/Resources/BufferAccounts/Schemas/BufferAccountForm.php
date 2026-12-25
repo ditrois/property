@@ -237,7 +237,7 @@ class BufferAccountForm
                         ->disabled(fn ($get) => (bool) $get('promote_loker_gianyar'))
                         ->label('Jual Patok Tanah BPN')
                         ->default(false)
-                        ->helperText('Video pakai media di public/products/patok (urutan diacak tiap generate) + nomor WhatsApp akun ini. Auto-post sekali seminggu (hari & jam diacak).'),
+                        ->helperText('Video pakai foto dan klip asli Patok (urutan diacak tiap generate) + nomor WhatsApp akun ini. Auto-post sekali seminggu (hari & jam diacak).'),
 
                     Toggle::make('promote_jasa_kontraktor')
                         ->disabled(fn ($get) => (bool) $get('promote_loker_gianyar'))

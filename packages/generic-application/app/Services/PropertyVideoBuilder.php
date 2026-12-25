@@ -8,6 +8,7 @@ use App\Models\BufferAccount;
 use App\Models\Property;
 use App\Services\OtherProducts\OtherProductContentBuilder;
 use App\Services\OtherProducts\OtherProductMediaResolver;
+use App\Services\OtherProducts\PatokOriginalMedia;
 use App\Services\SeratusArt\SeratusArtContentBuilder;
 use App\Services\SeratusArt\SeratusProduct;
 use App\Support\MediaStorage;
@@ -191,9 +192,9 @@ class PropertyVideoBuilder
     }
 
     /**
-     * Build a "Jual Patok Tanah BPN" reel from the bundled media (photos + a
-     * video) in public/products/patok. The media plan is reshuffled on every
-     * call, so the clip order changes each time.
+     * Build a "Jual Patok Tanah BPN" reel from the original Patok photos and
+     * video in the private release or the legacy bundled directory. The media
+     * plan is reshuffled on every call, so the clip order changes each time.
      */
     public function buildForPatok(
         ?string $whatsappNumber = null,
@@ -384,6 +385,7 @@ class PropertyVideoBuilder
             ]);
 
             $localPhotos = [];
+            $allowPatokOriginals = $idPrefix === 'patok-bpn';
             $downloadDeadline = min($this->lokerDeadline ?? INF, microtime(true) + LokerImageDownloader::DOWNLOAD_BUDGET_SECONDS);
             $downloadedBytes = 0;
             foreach ($photoSources as $i => $source) {
@@ -393,12 +395,12 @@ class PropertyVideoBuilder
                         LokerImageDownloader::MAX_TOTAL_BYTES - $downloadedBytes);
                     $localPhotos[] = $path;
                 } else {
-                    $localPhotos[] = $this->downloadPhoto($source, $tempDir, $i);
+                    $localPhotos[] = $this->downloadPhoto($source, $tempDir, $i, $allowPatokOriginals);
                 }
             }
             $localVideos = [];
             foreach ($videoSources as $i => $source) {
-                $localVideos[] = $this->downloadVideo($source, $tempDir, $i);
+                $localVideos[] = $this->downloadVideo($source, $tempDir, $i, $allowPatokOriginals);
             }
 
             $videoDurations = [];
@@ -618,18 +620,18 @@ class PropertyVideoBuilder
         return ltrim($item, '/');
     }
 
-    private function downloadPhoto(string $source, string $tempDir, int $index): string
+    private function downloadPhoto(string $source, string $tempDir, int $index, bool $allowPatokOriginals = false): string
     {
         $local = sprintf('%s/photo_%02d.jpg', $tempDir, $index);
-        file_put_contents($local, $this->fetchMediaBytes($source, 'Photo'));
+        file_put_contents($local, $this->fetchMediaBytes($source, 'Photo', $allowPatokOriginals));
 
         return $local;
     }
 
-    private function downloadVideo(string $source, string $tempDir, int $index): string
+    private function downloadVideo(string $source, string $tempDir, int $index, bool $allowPatokOriginals = false): string
     {
         $local = sprintf('%s/video_%02d.mp4', $tempDir, $index);
-        file_put_contents($local, $this->fetchMediaBytes($source, 'Video'));
+        file_put_contents($local, $this->fetchMediaBytes($source, 'Video', $allowPatokOriginals));
 
         return $local;
     }
@@ -639,8 +641,16 @@ class PropertyVideoBuilder
      * Art product images on the Shopee CDN) are downloaded over HTTP; anything
      * else is treated as an object key on the configured photo disk (S3).
      */
-    private function fetchMediaBytes(string $source, string $label): string
+    private function fetchMediaBytes(string $source, string $label, bool $allowPatokOriginals = false): string
     {
+        if (str_starts_with($source, PatokOriginalMedia::PREFIX)) {
+            if (! $allowPatokOriginals) {
+                throw new \RuntimeException('Patok originals are only valid for a Patok media build.');
+            }
+
+            return app(PatokOriginalMedia::class)->bytes($source);
+        }
+
         if (Str::startsWith($source, ['http://', 'https://'])) {
             $source = MediaStorage::ownedKey($source) ?? $source;
         }
