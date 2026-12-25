@@ -36,6 +36,11 @@ ffmpeg=$(realpath "$(command -v ffmpeg)")
     -t 0.4 -c:v mpeg4 -threads 1 -movflags +faststart "$scratch/fixtures/synthetic-unsupported.mp4"
 chown -R "$2:$3" "$scratch/state" "$scratch/media-state" "$scratch/fixtures" "$scratch/zip-state" "$assets"
 chmod 0700 "$scratch/state" "$scratch/media-state" "$scratch/fixtures" "$scratch/zip-state"
+mkdir -m 0700 "$scratch/catalogue-state"
+chown "$2:$3" "$scratch/catalogue-state"
+sudo -n -u "#$2" -g "#$3" -- env -i PATH=/usr/local/bin:/usr/bin:/bin APP_ENV=testing \
+    "$php_binary" -d disable_functions=exec,passthru,proc_open,popen,shell_exec,system \
+    "$root/build/seratus-catalogue-check.php" "$scratch/catalogue-state"
 zip_download=$(sudo -n -u "#$2" -g "#$3" -- env -i PATH=/usr/local/bin:/usr/bin:/bin APP_ENV=testing \
     "$php_binary" -d memory_limit=32M -d disable_functions=exec,passthru,proc_open,popen,shell_exec,system \
     "$root/build/media-download-check.php" "$scratch/zip-state")
