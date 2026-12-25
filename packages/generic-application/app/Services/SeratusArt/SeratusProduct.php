@@ -3,7 +3,7 @@
 namespace App\Services\SeratusArt;
 
 /**
- * One product from public/seratus_products.json — the data source for
+ * One product from the Seratus Art catalogue — the data source for
  * "Seratus Art" Buffer accounts (handmade wood carvings / statues), used
  * instead of a Property row.
  *

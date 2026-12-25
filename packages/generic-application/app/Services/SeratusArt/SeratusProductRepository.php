@@ -6,8 +6,8 @@ use App\Models\BufferAccount;
 use App\Models\BufferPost;
 
 /**
- * Loads the Seratus Art product catalogue from the publicly-served JSON file
- * and picks one to post.
+ * Loads the Seratus Art product catalogue from the release's operating data
+ * and picks one to post. Older installations can still use the legacy public file.
  *
  * Selection is random, but a single product may only be posted once every
  * two weeks PER ACCOUNT (mirrors BufferPropertySelector's per-account
@@ -22,13 +22,19 @@ class SeratusProductRepository
 
     /**
      * @param  ?string  $path  Override the JSON path (tests inject a fixture).
-     *                         Defaults to the publicly-served public/ file.
+     *                         Defaults to the private release data, when present.
      */
     public function __construct(private ?string $path = null) {}
 
     private function path(): string
     {
-        return $this->path ?? public_path('seratus_products.json');
+        if ($this->path !== null) {
+            return $this->path;
+        }
+
+        $private = base_path('.github/data/seratus_products.json');
+
+        return file_exists($private) || is_link($private) ? $private : public_path('seratus_products.json');
     }
 
     /**
@@ -39,7 +45,7 @@ class SeratusProductRepository
     public function all(): array
     {
         $path = $this->path();
-        if (! is_file($path)) {
+        if (is_link($path) || ! is_file($path) || ! is_readable($path)) {
             return [];
         }
 
