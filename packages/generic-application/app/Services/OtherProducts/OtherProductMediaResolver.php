@@ -93,7 +93,7 @@ class OtherProductMediaResolver
     }
 
     /**
-     * Absolute local paths of the Patok BPN media, split into images + videos.
+     * Exact private release media (or legacy local paths), split into images + videos.
      * Order is NOT guaranteed/meaningful here — the video builder shuffles the
      * combined media plan on every build.
      *
@@ -101,6 +101,11 @@ class OtherProductMediaResolver
      */
     public function patokMedia(): array
     {
+        $originals = app(PatokOriginalMedia::class)->sources();
+        if ($originals !== null) {
+            return $originals;
+        }
+
         $dir = app(PublicMediaDefaults::class)->patokDirectory();
         $images = [];
         $videos = [];
