@@ -16,6 +16,9 @@ Before proposing a recurring-task revision:
    discovery errors. Include new task families in the complete catalogue and
    calendar-boundary inventories as well as the focused tests. A human-edited title or assignee must not defeat the durable
    occurrence marker. A closed prior occurrence permits a later scheduled issue.
+   For an additional member, verify the exact member-to-account binding and
+   independent open-issue suppression in both directions. Preserve existing
+   member definitions and activation dates, and reject pre-activation backlog.
 3. Validate the complete member inventory and hashes, deterministic archive
    roundtrip, and zero application-code overrides. Keep all private inputs and
    fixtures outside public CI artifacts.
