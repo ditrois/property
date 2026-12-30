@@ -21,7 +21,7 @@ $check = static function (bool $condition, string $message) use (&$passed): void
     $passed++;
 };
 $version = Composer\InstalledVersions::getPrettyVersion('openspout/openspout');
-$check($version === 'v5.16.2', 'The real audited patched OpenSpout version must be installed.');
+$check($version === 'v5.20.2', 'The real audited patched OpenSpout version must be installed.');
 $check(Composer\InstalledVersions::getPrettyVersion('filament/actions') === 'v4.17.5', 'Rebase/review the compatibility copy before upgrading Filament actions.');
 $check(realpath((new ReflectionClass(Exporter::class))->getFileName()) === realpath(dirname(__DIR__).'/compat/filament4/Exporter.php'), 'The reviewed compatibility exporter must win autoload resolution.');
 $upstream = file_get_contents(dirname(__DIR__).'/vendor/filament/actions/src/Exports/Exporter.php');
