@@ -31,3 +31,13 @@ Before proposing a recurring-task revision:
 
 The web scheduler remains the only issue creator. Do not reintroduce retired
 GitHub Actions creators or change monitoring as part of a task-data rollout.
+
+## Instruction-only priority revisions
+
+When recurring instructions change a selection order, render every member template
+and verify the ordered stages, strict threshold boundary, date-level tie-breaks,
+and continuation across the per-issue quota. Preserve member bindings, cadence,
+activation dates, previous-open suppression and occurrence markers. Read back
+explicitly requested open issue edits without changing state, assignees or labels.
+These are instructions for participants; do not claim that the recurring renderer
+sorts the external application queue or performs the participation actions.
