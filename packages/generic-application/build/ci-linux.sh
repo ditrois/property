@@ -48,7 +48,7 @@ printf '%s\n' "$zip_download" | jq -e '.media_download_checks >= 16 and .authori
 spreadsheet=$(sudo -n -u "#$2" -g "#$3" -- env -i PATH=/usr/local/bin:/usr/bin:/bin APP_ENV=testing \
     "$php_binary" -d memory_limit=512M -d disable_functions=exec,passthru,proc_open,popen,shell_exec,system \
     "$root/build/spreadsheet-compatibility-check.php")
-printf '%s\n' "$spreadsheet" | jq -e '.spreadsheet_compatibility_checks == 29 and .openspout == "v5.16.2" and .external_requests == 0 and .database_access == false'
+printf '%s\n' "$spreadsheet" | jq -e '.spreadsheet_compatibility_checks == 29 and .openspout == "v5.20.2" and .external_requests == 0 and .database_access == false'
 output=$(sudo -n -u "#$2" -g "#$3" -- env -i PATH=/usr/local/bin:/usr/bin:/bin APP_ENV=testing \
     "$php_binary" -d memory_limit=512M -d disable_functions=exec,passthru,proc_open,popen,shell_exec,system \
     "$root/build/check.php" "$scratch/state" "$assets")

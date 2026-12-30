@@ -136,7 +136,7 @@ class AdminTaskRenderer
     private function payload(array $task, CarbonImmutable $due, array $variables = [], array $overrides = []): array
     {
         $local = $due->setTimezone('Asia/Makassar');
-        $variables = array_merge(['date' => $local->format('d F Y'), 'month' => $local->format('F Y'), 'previous_month' => $local->subMonthNoOverflow()->format('F Y'), 'period' => $local->format('Y-m'), 'month_key' => $local->format('Y-m'), 'week' => $local->format('o-\WW'), 'year' => $local->format('Y'), 'assignee' => $task['assignees'][0] ?? '', 'next_monday' => $local->next('Monday')->format('l, d F Y'), 'quarter_period' => $local->format('m/y'), 'utc_date' => $due->utc()->format('Y-m-d')], $variables);
+        $variables = array_merge(['date' => $local->format('d F Y'), 'time' => $local->format('H:i'), 'month' => $local->format('F Y'), 'previous_month' => $local->subMonthNoOverflow()->format('F Y'), 'period' => $local->format('Y-m'), 'month_key' => $local->format('Y-m'), 'week' => $local->format('o-\WW'), 'year' => $local->format('Y'), 'assignee' => $task['assignees'][0] ?? '', 'next_monday' => $local->next('Monday')->format('l, d F Y'), 'quarter_period' => $local->format('m/y'), 'utc_date' => $due->utc()->format('Y-m-d')], $variables);
         $replacements = [];
         foreach ($variables as $key => $value) {
             $replacements['{{' . $key . '}}'] = (string) $value;

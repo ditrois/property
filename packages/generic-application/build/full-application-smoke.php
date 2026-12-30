@@ -57,7 +57,20 @@ foreach (['/', '/properties', '/lelang', '/dashboard/login'] as $url) {
     $http->terminate($request, $response);
     if ($response->getStatusCode() !== 200) throw new RuntimeException('Public route failed: '.$url);
 }
+// Hourly template identity must reflect WITA time without an operating catalogue.
+$source = new App\Services\RecurringIssues\RecurringTaskSource(__DIR__.'/fixtures/recurring-issues');
+$renderer = new App\Services\RecurringIssues\AdminTaskRenderer($source);
+$task = $source->manifest('admin')[0];
+$task['title'] = 'Synthetic hourly — {{date}} {{time}} WITA';
+$early = $renderer->render($task, Carbon\CarbonImmutable::parse('2026-01-01T00:00:00Z'))[0];
+$later = $renderer->render($task, Carbon\CarbonImmutable::parse('2026-01-01T01:00:00Z'))[0];
+$tomorrow = $renderer->render($task, Carbon\CarbonImmutable::parse('2026-01-01T23:00:00Z'))[0];
+if ($early['title'] !== 'Synthetic hourly — 01 January 2026 08:00 WITA'
+    || $later['title'] !== 'Synthetic hourly — 01 January 2026 09:00 WITA'
+    || $tomorrow['title'] !== 'Synthetic hourly — 02 January 2026 07:00 WITA') {
+    throw new RuntimeException('Recurring template WITA time substitution differs');
+}
 Illuminate\Support\Facades\Bus::assertNothingDispatched();
 if (Illuminate\Support\Facades\Http::recorded()->count() !== 0) throw new RuntimeException('HTTP attempt recorded');
 echo json_encode(['migrations' => $count, 'schedules' => 0, 'statuses' => $statuses,
-    'external_requests' => 0, 'posts' => 0, 'private_operator_input' => false], JSON_THROW_ON_ERROR).PHP_EOL;
+    'external_requests' => 0, 'posts' => 0, 'recurring_time_checks' => 3, 'private_operator_input' => false], JSON_THROW_ON_ERROR).PHP_EOL;
