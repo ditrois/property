@@ -13,7 +13,8 @@ Before proposing a recurring-task revision:
 2. Exercise the real renderer, schedule and runner with fake transports: correct
    destination and assignment, daily/weekend timing, prior-open suppression,
    independence of task scopes, same-occurrence reconciliation, and fail-closed
-   discovery errors. A human-edited title or assignee must not defeat the durable
+   discovery errors. Include new task families in the complete catalogue and
+   calendar-boundary inventories as well as the focused tests. A human-edited title or assignee must not defeat the durable
    occurrence marker. A closed prior occurrence permits a later scheduled issue.
 3. Validate the complete member inventory and hashes, deterministic archive
    roundtrip, and zero application-code overrides. Keep all private inputs and
