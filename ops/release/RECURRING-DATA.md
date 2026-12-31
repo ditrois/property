@@ -32,6 +32,27 @@ Before proposing a recurring-task revision:
 The web scheduler remains the only issue creator. Do not reintroduce retired
 GitHub Actions creators or change monitoring as part of a task-data rollout.
 
+## Retiring a recurring-task family
+
+Disable every approved member of the exact family in private operating data,
+rather than deleting definitions or changing the global scheduler. Verify the
+complete family inventory, including members whose earlier issues are closed.
+Only the intended enabled flags may change; retain task identities, templates,
+calendar bindings, previous-open guards and all issue/execution history.
+
+Before activation, check the semantic catalogue diff, unchanged archive members,
+content inventory, archive digest and immutable component identity. Keep zero
+application-code overrides. A private merge is not production proof: pin the
+reviewed component through the approved controller and require a new public
+release with the normal composed tests, restore and receiver admission gates.
+Never reset held delivery records or generate real test issues for this check.
+
+After rollout, verify the receiver receipt and running release, then read back
+the entire family from the active catalogue: zero members may remain enabled.
+Confirm that unrelated tasks and historical issues/executions remain unchanged.
+If the approved operator binding is unavailable, leave activation pending;
+neither a green public check nor a source archive proves the live switch is off.
+
 ## Instruction-only priority revisions
 
 When recurring instructions change a selection order, render every member template
